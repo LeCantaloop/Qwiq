@@ -95,7 +95,7 @@ security agent receives: src/Services/ApiClient.cs
 
 Analysis:
   ✗ CRITICAL: Hardcoded API key detected
-    → Line 42: private const string API_KEY = "sk-1234567890"
+    → Line 42: private const string API_KEY = "<redacted>";
     → Mitigation: Use environment variable or secure vault
 
   ⚠ HIGH: Direct environment.getenv("DB_PASSWORD")
