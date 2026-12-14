@@ -1,121 +1,23 @@
-# SLSA Provenance Verification
+# Verify Qwiq build provenance
 
-This document explains how to verify the SLSA provenance for Qwiq NuGet packages.
+The [release workflow](../.github/workflows/release.yml) uses GitHub artifact attestations to sign SLSA build provenance for the NuGet archives and the [Windows build SBOM](SBOM.md). A manual run builds and tests the code. Only version tags and published releases can run the publication job.
 
-## What is SLSA?
+## Verify a release asset
 
-SLSA (Supply-chain Levels for Software Artifacts) is a security framework that provides end-to-end supply chain integrity. Qwiq generates SLSA Level 3 provenance for all releases, providing cryptographic proof of:
-
-- **Build integrity**: The packages were built from the claimed source code
-- **Build environment**: The build ran in a trusted GitHub Actions environment
-- **Non-repudiation**: The provenance cannot be forged
-
-## Obtaining Provenance Files
-
-SLSA provenance files are attached to each GitHub Release:
-
-1. Navigate to the [Releases page](https://github.com/rjmurillo/Qwiq/releases)
-2. Select the release version you want to verify
-3. Download the provenance file: `qwiq-provenance.intoto.jsonl`
-
-## Verifying Provenance
-
-### Prerequisites
-
-Install the SLSA verifier tool:
+Install the [GitHub CLI](https://cli.github.com/) and sign in. Download the original package and `qwiq-provenance.json` from the same [release](https://github.com/LeCantaloop/Qwiq/releases). Use the exact tag and filename of that release.
 
 ```bash
-# Using Go
-go install github.com/slsa-framework/slsa-verifier/v2/cli/slsa-verifier@latest
-
-# Or download pre-built binary from:
-# https://github.com/slsa-framework/slsa-verifier/releases
+tag=v11.0.0
+package=Qwiq.Core.11.0.0.nupkg
+gh attestation verify "$package" \
+  --repo LeCantaloop/Qwiq \
+  --signer-workflow LeCantaloop/Qwiq/.github/workflows/release.yml \
+  --source-ref "refs/tags/$tag" \
+  --bundle qwiq-provenance.json
 ```
 
-### Verification Steps
+To verify the software bill of materials, run the same command with `manifest.spdx.json` in place of the package. To retrieve the attestation from GitHub, omit the `--bundle` option.
 
-#### Step 1: Download the package and provenance
+A successful check ties the exact file bytes to the named workflow, repository and tag. The NuGet registry can add a repository signature that changes the archive digest. Use the release asset for this check. For a package from the registry, check its NuGet signature with `dotnet nuget verify`.
 
-```bash
-# Download the package you want to verify
-wget https://www.nuget.org/api/v2/package/Qwiq.Core/10.0.0
-
-# Download the provenance from GitHub Release
-wget https://github.com/rjmurillo/Qwiq/releases/download/v10.0.0/qwiq-provenance.intoto.jsonl
-```
-
-#### Step 2: Verify the provenance
-
-```bash
-slsa-verifier verify-artifact \
-  --provenance-path qwiq-provenance.intoto.jsonl \
-  --source-uri github.com/rjmurillo/Qwiq \
-  Qwiq.Core.10.0.0.nupkg
-```
-
-**Expected output:**
-
-```txt
-Verified signature against tlog entry index 123456789 at URL: https://rekor.sigstore.dev/api/v1/log/entries/...
-Verified build using builder "https://github.com/slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@refs/tags/v2.0.0" at commit <commit-sha>
-Verifying artifact Qwiq.Core.10.0.0.nupkg: PASSED
-
-PASSED: Verified SLSA provenance
-```
-
-### What Does Verification Prove?
-
-A successful verification proves:
-
-1. **Authenticity**: The package was built by the official Qwiq repository
-2. **Integrity**: The package hasn't been tampered with since it was built
-3. **Traceability**: The exact source commit used to build the package
-4. **Build environment**: The package was built in GitHub Actions, not on a developer's machine
-
-## Verification Failures
-
-If verification fails, you will see an error message. Common reasons:
-
-- **Hash mismatch**: The package file has been modified
-- **Source mismatch**: The package wasn't built from the claimed repository
-- **Invalid signature**: The provenance file has been tampered with
-- **Expired certificate**: The signing certificate has expired (contact maintainers)
-
-**⚠️ DO NOT USE packages that fail verification.**
-
-## Provenance File Format
-
-The provenance file is in [in-toto](https://in-toto.io/) format with SLSA v1.0 predicate. It contains:
-
-- **Subject**: SHA256 hashes of all packages
-- **Predicate**: Build metadata including:
-  - Builder: `slsa-framework/slsa-github-generator`
-  - Source repository: `github.com/rjmurillo/Qwiq`
-  - Commit SHA used for the build
-  - Build parameters and environment
-- **Signature**: Cryptographic signature using Sigstore
-
-## Automated Verification
-
-To automate verification in your CI/CD pipeline:
-
-```yaml
-# Example GitHub Actions workflow
-- name: Verify Qwiq package
-  run: |
-    slsa-verifier verify-artifact \
-      --provenance-path qwiq-provenance.intoto.jsonl \
-      --source-uri github.com/rjmurillo/Qwiq \
-      Qwiq.Core.10.0.0.nupkg
-```
-
-## Resources
-
-- [SLSA Framework](https://slsa.dev/)
-- [SLSA Verifier Tool](https://github.com/slsa-framework/slsa-verifier)
-- [in-toto Provenance Format](https://in-toto.io/)
-- [Sigstore](https://www.sigstore.dev/)
-
-## Questions?
-
-If you have questions about SLSA provenance or encounter verification issues, please [open an issue](https://github.com/rjmurillo/Qwiq/issues/new).
+If verification fails, check the tag and file names. Stop using the asset if its digest or signing identity does not match.

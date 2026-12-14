@@ -105,7 +105,7 @@ jobs:
 
       - name: Set SKIP_AUTOFIX environment variable
         run: |
-          echo "SKIP_AUTOFIX=0" >> $GITHUB_ENV
+          echo "SKIP_AUTOFIX=0" >> "$GITHUB_ENV"
           echo "✓ SKIP_AUTOFIX set to 0 (auto-fix enabled)"
 
       - name: Verify setup

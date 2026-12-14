@@ -191,7 +191,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path ./artifacts/sbom -Force | Out-Null
-          dotnet sbom-tool generate -b ./src -bc ./ -pn Qwiq -pv ${{ steps.nbgv.outputs.version }} -ps "Qwiq Contributors" -nsb https://github.com/rjmurillo/Qwiq -m ./artifacts/sbom
+          $output = if ($IsWindows) { './artifacts/package/release' } else { './artifacts/bin' }
+          dotnet sbom-tool generate -b $output -bc ./ -pn Qwiq -pv ${{ steps.nbgv.outputs.version }} -ps "Qwiq Contributors" -nsb "${{ github.server_url }}/${{ github.repository }}" -m ./artifacts/sbom
 
       - name: Upload SBOM artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -199,4 +200,4 @@ jobs:
         with:
           name: sbom-${{ matrix.os }}
           path: ./artifacts/sbom/
-          if-no-files-found: warn
+          if-no-files-found: error
