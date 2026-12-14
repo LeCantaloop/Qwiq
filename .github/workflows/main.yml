@@ -28,10 +28,8 @@ jobs:
     name: Build (${{ matrix.os }})
 
     env:
-      # Test filter matching AppVeyor configuration
-      # WireMock tests are excluded because they require HTTPS which needs elevated privileges
-      # for SSL certificate binding - this fails on GitHub Actions runners
-      TEST_FILTER: "TestCategory!=localOnly&TestCategory!=Benchmark&TestCategory!=SOAP&TestCategory!=REST&TestCategory!=IntegrationTests&TestCategory!=WireMock"
+      # The Linux job includes the WireMock loopback tests. Run them once per build.
+      TEST_FILTER: "TestCategory!=localOnly&TestCategory!=Benchmark&TestCategory!=SOAP&TestCategory!=REST&TestCategory!=IntegrationTests"
 
     steps:
       - name: Checkout
@@ -85,8 +83,9 @@ jobs:
         # Run all tests on Windows where all TFMs are built.
         # The test filter excludes integration tests that require server connectivity.
         run:
-          dotnet test Qwiq.sln -c Release --no-build --filter "${{ env.TEST_FILTER }}" --logger trx --results-directory
-          ./artifacts/TestResults --collect:"XPlat Code Coverage" --settings coverage.runsettings
+          dotnet test Qwiq.sln -c Release --no-build --filter "${{ env.TEST_FILTER }}&TestCategory!=WireMock" --logger
+          trx --results-directory ./artifacts/TestResults --collect:"XPlat Code Coverage" --settings
+          coverage.runsettings
 
       - name: Run tests with coverage (Linux)
         id: test-linux
@@ -102,7 +101,8 @@ jobs:
             'test/Qwiq.Core.Tests/Qwiq.Core.UnitTests.csproj',
             'test/Qwiq.Identity.Tests/Qwiq.Identity.UnitTests.csproj',
             'test/Qwiq.Linq.Tests/Qwiq.Linq.UnitTests.csproj',
-            'test/Qwiq.Mapper.Tests/Qwiq.Mapper.UnitTests.csproj'
+            'test/Qwiq.Mapper.Tests/Qwiq.Mapper.UnitTests.csproj',
+            'test/Qwiq.WireMock.Tests/Qwiq.WireMock.Tests.csproj'
           )
           # Keep this list in sync with the modern .NET TFMs of the test projects.
           $frameworks = @('net10.0')

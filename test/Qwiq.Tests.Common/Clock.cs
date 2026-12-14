@@ -1,35 +1,15 @@
 using System;
-using System.Runtime.InteropServices;
+using System.Diagnostics;
 
 namespace Qwiq.Tests.Common
 {
     public static class Clock
     {
-        [DllImport("kernel32.dll")]
-        private static extern bool QueryPerformanceCounter(out long value);
-
-        [DllImport("kernel32.dll")]
-        private static extern bool QueryPerformanceFrequency(out long value);
-
-        public static long GetTimestamp()
-        {
-            QueryPerformanceCounter(out long num);
-            return num;
-        }
-
-        private static long Frequency
-
-        {
-            get
-            {
-                QueryPerformanceFrequency(out long num);
-                return num;
-            }
-        }
+        public static long GetTimestamp() => Stopwatch.GetTimestamp();
 
         public static TimeSpan GetTimeSpan(long start, long stop)
         {
-            return GetTimeSpan(start, stop, Frequency);
+            return GetTimeSpan(start, stop, Stopwatch.Frequency);
         }
 
         private static TimeSpan GetTimeSpan(long start, long stop, long frequency)

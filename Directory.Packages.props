@@ -60,6 +60,10 @@
     <PackageVersion Include="Verify.Nupkg" Version="1.1.1" />
 
     <!-- HTTP Mocking for REST client tests -->
+    <!-- WireMock.Net.Shared requests 1.1.0 on .NET 10. Its license URL no longer serves the terms.
+         Use the MIT-licensed version already resolved by the .NET Framework tests. -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2"
+                    Condition="'$(TargetFramework)' == 'net10.0' and ('$(MSBuildProjectName)' == 'Qwiq.Core.UnitTests' or '$(MSBuildProjectName)' == 'Qwiq.WireMock.Tests')" />
     <PackageVersion Include="WireMock.Net" Version="1.17.0" />
     <!-- Security: the WireMock.Net dependency chain ships Scriban.Signed 5.5.0 and 2.1.4, both flagged by 13 advisories (GHSA-5wr9-m6jw-xx44 critical; highest patched version 7.2.1). Pin transitively to the current release. -->
     <PackageVersion Include="Scriban.Signed" Version="7.6.1" />
