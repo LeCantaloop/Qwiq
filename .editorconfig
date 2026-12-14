@@ -6,6 +6,7 @@ indent_style = space
 end_of_line = crlf
 
 [*.cs]
+end_of_line = lf
 indent_size = 4
 
 #######################################

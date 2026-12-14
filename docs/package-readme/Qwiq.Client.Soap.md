@@ -20,7 +20,7 @@ dotnet add package Qwiq.Client.Soap
 ```csharp
 using Qwiq;
 using Qwiq.Credentials;
-using Qwiq.Client.Soap;
+using WorkItemStoreFactory = Qwiq.Client.Soap.WorkItemStoreFactory;
 
 var uri = new Uri("http://tfs.contoso.com:8080/tfs/DefaultCollection");
 var options = new AuthenticationOptions(uri, AuthenticationTypes.Windows);
@@ -54,11 +54,11 @@ Switching from SOAP to REST is straightforward since both implement `IWorkItemSt
 
 ```csharp
 // Before (SOAP)
-using Qwiq.Client.Soap;
+using WorkItemStoreFactory = Qwiq.Client.Soap.WorkItemStoreFactory;
 IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
 
 // After (REST) - just change the using statement
-using Qwiq.Client.Rest;
+using WorkItemStoreFactory = Qwiq.Client.Rest.WorkItemStoreFactory;
 IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
 
 // All other code remains the same!
@@ -79,9 +79,8 @@ IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
 
 ## Documentation
 
-- [GitHub Repository](https://github.com/rjmurillo/Qwiq)
-- [Migration Guide](https://github.com/rjmurillo/Qwiq/wiki/Migrating-from-SOAP-to-REST)
+- [GitHub Repository](https://github.com/LeCantaloop/Qwiq)
 
 ## License
 
-MIT License - see [LICENSE](https://github.com/rjmurillo/Qwiq/blob/master/LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/LeCantaloop/Qwiq/blob/develop/LICENSE) for details.

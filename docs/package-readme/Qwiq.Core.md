@@ -35,7 +35,7 @@ var options = new AuthenticationOptions(
 );
 
 // Create work item store (requires REST or SOAP client package)
-IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
+IWorkItemStore store = Qwiq.Client.Rest.WorkItemStoreFactory.Default.Create(options);
 
 // Query work items
 var query = "SELECT [System.Id], [System.Title] FROM WorkItems WHERE [System.State] = 'Active'";
@@ -93,10 +93,8 @@ Your Application
 
 ## Documentation
 
-- [GitHub Repository](https://github.com/rjmurillo/Qwiq)
-- [API Documentation](https://github.com/rjmurillo/Qwiq/wiki)
-- [Sample Code](https://github.com/rjmurillo/Qwiq/tree/master/samples)
+- [GitHub Repository](https://github.com/LeCantaloop/Qwiq)
 
 ## License
 
-MIT License - see [LICENSE](https://github.com/rjmurillo/Qwiq/blob/master/LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/LeCantaloop/Qwiq/blob/develop/LICENSE) for details.

@@ -64,7 +64,7 @@ foreach ($pdb in $pdbFiles) {
     }
 }
 
-$pdbFiles = $uniquePdbs.Values | Sort-Object Name
+$pdbFiles = @($uniquePdbs.Values | Sort-Object Name)
 
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "Source Link Verification" -ForegroundColor Cyan
@@ -83,7 +83,7 @@ if ($pdbFiles.Count -eq 0) {
             Get-ChildItem -Path $searchPath -Recurse -Filter "Qwiq.*.dll" -File |
                 Where-Object {
                     $_.FullName -match $Pattern -and
-                    $_.Name -notmatch '(Test|Mock|Benchmark)'
+                    $_.Name -notmatch '(Test|Benchmark)'
                 }
         }
     })
@@ -100,7 +100,7 @@ if ($pdbFiles.Count -eq 0) {
         }
     }
 
-    $dllFiles = $uniqueDlls.Values | Sort-Object Name
+    $dllFiles = @($uniqueDlls.Values | Sort-Object Name)
     Write-Host "  DLLs found:   $($dllFiles.Count) (embedded PDB)" -ForegroundColor White
 
     if ($dllFiles.Count -eq 0) {

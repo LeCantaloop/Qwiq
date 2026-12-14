@@ -7,11 +7,11 @@
     <license type="expression">MIT</license>
     <licenseUrl>https://licenses.nuget.org/MIT</licenseUrl>
     <readme>README.md</readme>
-    <projectUrl>https://github.com/rjmurillo/Qwiq</projectUrl>
+    <projectUrl>https://github.com/LeCantaloop/Qwiq</projectUrl>
     <description>QWIQ Identity SOAP - SOAP-based Identity management for TFS</description>
     <copyright>Copyright (c) 2025 Qwiq Contributors</copyright>
     <tags>Microsoft Team Foundation Server TFS Azure DevOps VSO Visual Studio Online Agile WIT Work Item Tracking VSTS TeamFoundation</tags>
-    <repository type="git" url="https://github.com/rjmurillo/Qwiq.git" branch="****************************************" commit="****************************************" />
+    <repository type="git" url="https://github.com/LeCantaloop/Qwiq.git" branch="****************************************" commit="****************************************" />
     <dependencies>
       <group targetFramework=".NETFramework4.7.2">
         <dependency id="Qwiq.Client.Soap" version="*" exclude="Build,Analyzers" />

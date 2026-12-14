@@ -307,10 +307,8 @@ public void BatchUpdate_UpdatesMultipleItems()
 
 ## Documentation
 
-- [GitHub Repository](https://github.com/rjmurillo/Qwiq)
-- [Testing Examples](https://github.com/rjmurillo/Qwiq/wiki/Testing-Examples)
-- [Mock API Reference](https://github.com/rjmurillo/Qwiq/wiki/Mock-API)
+- [GitHub Repository](https://github.com/LeCantaloop/Qwiq)
 
 ## License
 
-MIT License - see [LICENSE](https://github.com/rjmurillo/Qwiq/blob/master/LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/LeCantaloop/Qwiq/blob/develop/LICENSE) for details.

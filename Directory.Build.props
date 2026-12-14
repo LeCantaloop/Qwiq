@@ -74,8 +74,8 @@
     <Product>Qwiq - Quick Work Item Queries</Product>
     <Copyright>Copyright (c) 2025 Qwiq Contributors</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/rjmurillo/Qwiq</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/rjmurillo/Qwiq.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/LeCantaloop/Qwiq</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/LeCantaloop/Qwiq.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>Microsoft;Team Foundation Server;TFS;Azure DevOps;VSO;Visual Studio Online;Agile;WIT;Work Item Tracking;VSTS;TeamFoundation</PackageTags>
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
@@ -128,6 +128,8 @@
   <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
     <!-- Use embedded symbols (DotNet.ReproducibleBuilds default) for just-works debugging -->
     <DebugType>embedded</DebugType>
+    <!-- Generated sources have no Git URL. Include them in the embedded PDB. -->
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <Optimize>true</Optimize>
     <DefineConstants>$(DefineConstants);TRACE</DefineConstants>
   </PropertyGroup>

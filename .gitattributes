@@ -27,7 +27,8 @@
 ###############################
 
 # Provide syntax-aware diffs for C# files when using command-line Git.
-*.cs diff=csharp
+# Source Link checksums must match the Git blobs on Windows too.
+*.cs text eol=lf diff=csharp
 
 ###############################
 # Snapshot Testing Artifacts  #

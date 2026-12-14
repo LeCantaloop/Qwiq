@@ -50,7 +50,7 @@ public class Task : IIdentifiable<int?>
 }
 
 // Use identity-aware mapper
-var store = WorkItemStoreFactory.Default.Create(options);
+var store = Qwiq.Client.Rest.WorkItemStoreFactory.Default.Create(options);
 var mapper = new WorkItemMapper(store);
 
 // Query and map with bulk identity resolution
@@ -192,10 +192,10 @@ foreach (var workItem in workItems)
 
 ## Documentation
 
-- [Repository](https://github.com/rjmurillo/Qwiq)
-- [Mapper Documentation](https://github.com/rjmurillo/Qwiq/blob/master/docs/package-readme/Qwiq.Mapper.md)
-- [Identity Documentation](https://github.com/rjmurillo/Qwiq/blob/master/docs/package-readme/Qwiq.Identity.md)
+- [Repository](https://github.com/LeCantaloop/Qwiq)
+- [Mapper Documentation](https://github.com/LeCantaloop/Qwiq/blob/develop/docs/package-readme/Qwiq.Mapper.md)
+- [Identity Documentation](https://github.com/LeCantaloop/Qwiq/blob/develop/docs/package-readme/Qwiq.Identity.md)
 
 ## License
 
-[MIT License](https://github.com/rjmurillo/Qwiq/blob/master/LICENSE)
+[MIT License](https://github.com/LeCantaloop/Qwiq/blob/develop/LICENSE)

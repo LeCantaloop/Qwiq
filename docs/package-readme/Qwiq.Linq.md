@@ -173,10 +173,9 @@ var workItems = store.Query(wiql, new { project = "MyProject" });
 
 ## Documentation
 
-- [GitHub Repository](https://github.com/rjmurillo/Qwiq)
+- [GitHub Repository](https://github.com/LeCantaloop/Qwiq)
 - [WIQL Reference](https://learn.microsoft.com/en-us/azure/devops/boards/queries/wiql-syntax)
-- [Query Examples](https://github.com/rjmurillo/Qwiq/wiki/Query-Examples)
 
 ## License
 
-MIT License - see [LICENSE](https://github.com/rjmurillo/Qwiq/blob/master/LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/LeCantaloop/Qwiq/blob/develop/LICENSE) for details.

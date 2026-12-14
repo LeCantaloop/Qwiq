@@ -247,9 +247,8 @@ bool IsTeamMember(string userDisplayName, string teamName)
 
 ## Documentation
 
-- [GitHub Repository](https://github.com/rjmurillo/Qwiq)
-- [Identity Management Examples](https://github.com/rjmurillo/Qwiq/wiki/Identity-Examples)
+- [GitHub Repository](https://github.com/LeCantaloop/Qwiq)
 
 ## License
 
-MIT License - see [LICENSE](https://github.com/rjmurillo/Qwiq/blob/master/LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/LeCantaloop/Qwiq/blob/develop/LICENSE) for details.

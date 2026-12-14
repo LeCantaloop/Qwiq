@@ -27,7 +27,7 @@ dotnet add package Qwiq.Client.Rest
 ```csharp
 using Qwiq;
 using Qwiq.Credentials;
-using Qwiq.Client.Rest;
+using WorkItemStoreFactory = Qwiq.Client.Rest.WorkItemStoreFactory;
 
 var uri = new Uri("https://dev.azure.com/yourorg");
 var options = new AuthenticationOptions(uri, AuthenticationTypes.Windows);
@@ -39,8 +39,11 @@ IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
 
 ```csharp
 var uri = new Uri("https://dev.azure.com/yourorg");
-var credentials = new Credential("YourPAT");
-var options = new AuthenticationOptions(uri, AuthenticationTypes.PersonalAccessToken, credentials);
+var token = Environment.GetEnvironmentVariable("AZURE_DEVOPS_PAT")
+    ?? throw new InvalidOperationException("Set AZURE_DEVOPS_PAT first.");
+var credentials = new Microsoft.VisualStudio.Services.Common.VssCredentials(
+    new Microsoft.VisualStudio.Services.Common.VssBasicCredential(string.Empty, token));
+var options = new AuthenticationOptions(uri, AuthenticationTypes.PersonalAccessToken, _ => new[] { credentials });
 
 IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
 ```
@@ -49,8 +52,11 @@ IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
 
 ```csharp
 var uri = new Uri("https://dev.azure.com/yourorg");
-var credentials = new Credential("YourOAuthToken");
-var options = new AuthenticationOptions(uri, AuthenticationTypes.OAuth, credentials);
+var token = Environment.GetEnvironmentVariable("AZURE_DEVOPS_ACCESS_TOKEN")
+    ?? throw new InvalidOperationException("Set AZURE_DEVOPS_ACCESS_TOKEN first.");
+var credentials = new Microsoft.VisualStudio.Services.Common.VssCredentials(
+    new Microsoft.VisualStudio.Services.OAuth.VssOAuthAccessTokenCredential(token));
+var options = new AuthenticationOptions(uri, AuthenticationTypes.OpenAuthorization, _ => new[] { credentials });
 
 IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
 ```
@@ -136,9 +142,9 @@ Use Qwiq.Client.Soap when:
 
 ## Documentation
 
-- [GitHub Repository](https://github.com/rjmurillo/Qwiq)
+- [GitHub Repository](https://github.com/LeCantaloop/Qwiq)
 - [Azure DevOps REST API](https://learn.microsoft.com/en-us/rest/api/azure/devops/)
 
 ## License
 
-MIT License - see [LICENSE](https://github.com/rjmurillo/Qwiq/blob/master/LICENSE) for details.
+MIT License - see [LICENSE](https://github.com/LeCantaloop/Qwiq/blob/develop/LICENSE) for details.
