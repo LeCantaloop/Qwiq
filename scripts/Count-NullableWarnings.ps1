@@ -4,9 +4,8 @@
     Counts CS8xxx nullable reference type warnings across all source projects.
 
 .DESCRIPTION
-    This script builds each source project with CS8xxx warnings temporarily enabled
-    and counts the warnings by type. Useful for baseline measurement and tracking
-    progress during nullable reference type migration.
+    Restore the solution first. This script rebuilds each source project
+    and groups CS8xxx warnings by diagnostic code.
 
 .PARAMETER ReportPath
     Optional path to save the report. Defaults to .agents/CS8xxx-baseline.md
@@ -28,9 +27,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# Change to repository root
 $repoRoot = Split-Path -Parent $PSScriptRoot
-Set-Location $repoRoot
 
 Write-Host "================================================" -ForegroundColor Cyan
 Write-Host "CS8xxx Nullable Warning Counter" -ForegroundColor Cyan
@@ -38,7 +35,10 @@ Write-Host "================================================" -ForegroundColor C
 Write-Host ""
 
 # Find all source projects
-$projects = Get-ChildItem -Path "src" -Filter "*.csproj" -Recurse | Sort-Object FullName
+$projects = Get-ChildItem -Path "$repoRoot/src" -Filter "*.csproj" -File -Recurse | Sort-Object FullName
+if (-not $projects) {
+    throw "No source projects found under $repoRoot/src."
+}
 
 $totalWarnings = 0
 $results = @()
@@ -48,18 +48,29 @@ foreach ($project in $projects) {
     Write-Host "Analyzing $projectName..." -ForegroundColor Yellow
     
     # Build project with warnings enabled but not as errors
-    # Suppress other warnings to focus on CS8xxx
-    $buildOutput = dotnet build $project.FullName `
-        -c Debug `
-        --no-restore `
-        /p:TreatWarningsAsErrors=false `
-        /p:EnforceCodeStyleInBuild=false `
-        /nologo `
-        /v:quiet `
-        2>&1 | Out-String
-    
-    # Count CS8xxx warnings
-    $cs8Warnings = [regex]::Matches($buildOutput, "warning CS8\d{3}:")
+    # Recompile even on repeat runs. Omit the duplicate warning summary.
+    Push-Location $repoRoot
+    try {
+        $buildOutput = dotnet msbuild $project.FullName `
+            /t:Rebuild `
+            /p:Configuration=Debug `
+            /p:GeneratePackageOnBuild=false `
+            /clp:NoSummary `
+            /p:TreatWarningsAsErrors=false `
+            /p:EnforceCodeStyleInBuild=false `
+            /nologo `
+            /v:quiet `
+            2>&1 | Out-String
+    } finally {
+        Pop-Location
+    }
+    if ($LASTEXITCODE -ne 0) {
+        throw "Build failed for $projectName. No report written.`n$buildOutput"
+    }
+
+    # A rebuild can also emit warnings from referenced projects.
+    $projectFile = [regex]::Escape($project.FullName)
+    $cs8Warnings = [regex]::Matches($buildOutput, "(?i)\bCS8\d{3}(?=:.*?\[$projectFile(?:\]|::))")
     $warningCount = $cs8Warnings.Count
     
     # Group warnings by code
@@ -100,8 +111,8 @@ $report = @"
 
 **Generated**: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")  
 **Repository**: Qwiq  
-**Branch**: $(git branch --show-current)  
-**Commit**: $(git rev-parse --short HEAD)
+**Branch**: $(git -C $repoRoot branch --show-current)<br>
+**Commit**: $(git -C $repoRoot rev-parse --short HEAD)
 
 ---
 
@@ -138,7 +149,7 @@ foreach ($result in $results) {
 "@
     
     if ($result.TotalWarnings -eq 0) {
-        $report += "✅ No CS8xxx warnings detected. Project is fully annotated.`n"
+        $report += "✅ No CS8xxx warnings detected.`n"
     } else {
         $report += "**Warnings by Code**:`n`n"
         $report += "| Code | Count | Description |`n"
@@ -175,18 +186,8 @@ $report += @"
 
 ## Next Steps
 
-Based on this baseline:
-
-1. **Projects with 0 warnings**: Already complete, verify and document
-2. **Projects with warnings**: Follow mitigation plan in CS8xxx-TODO.md
-
-## Migration Priority
-
-Per CS8xxx-mitigation.md PRD:
-
-- **P0**: Qwiq.Core.Rest (partially complete)
-- **P1**: Qwiq.Identity, Qwiq.Core.Soap
-- **P2**: Qwiq.Linq, Qwiq.Mapper, Qwiq.Mapper.Identity
+Review each diagnostic in the build output. Correct the code or its nullability
+annotations, then rerun this report to check the warning counts.
 
 ---
 
@@ -194,8 +195,9 @@ Per CS8xxx-mitigation.md PRD:
 "@
 
 # Save report
-$reportFullPath = Join-Path $repoRoot $ReportPath
-$reportDir = Split-Path -Parent $reportFullPath
+$normalizedPath = $ReportPath.Replace('\', [System.IO.Path]::DirectorySeparatorChar)
+$reportFullPath = [System.IO.Path]::GetFullPath($normalizedPath, $repoRoot)
+$reportDir = [System.IO.Path]::GetDirectoryName($reportFullPath)
 if (-not (Test-Path $reportDir)) {
     New-Item -Path $reportDir -ItemType Directory -Force | Out-Null
 }
