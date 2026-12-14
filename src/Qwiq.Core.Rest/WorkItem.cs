@@ -17,8 +17,6 @@ namespace Qwiq.Client.Rest
         private IFieldCollection? _fields;
         private LinkCollection? _links;
 
-        private Uri? _uri;
-
         public WorkItem(
             Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models.WorkItem item,
             IWorkItemType wit,
@@ -31,7 +29,8 @@ namespace Qwiq.Client.Rest
             _item = item ?? throw new ArgumentNullException(nameof(item));
             _linkFunc = linkFunc ?? throw new ArgumentNullException(nameof(linkFunc));
             Url = _item.Url;
-            _uri = new Uri(_item.Url, UriKind.Absolute);
+            // Keep the absolute URL validation performed by this constructor.
+            _ = new Uri(_item.Url, UriKind.Absolute);
         }
 
         public WorkItem(

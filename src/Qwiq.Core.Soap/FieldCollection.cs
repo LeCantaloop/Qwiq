@@ -135,5 +135,15 @@ namespace Qwiq.Client.Soap
         {
             return Comparer.FieldCollection.Equals(this, other);
         }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is IReadOnlyObjectWithIdCollection<IField, int> other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return Comparer.FieldCollection.GetHashCode(this);
+        }
     }
 }

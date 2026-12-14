@@ -29,6 +29,16 @@ namespace Qwiq
 
         public int Count => _definitions.Count;
 
+        // Equality must not populate the cache exposed by GetEnumerator.
+        internal IFieldDefinitionCollection Definitions => _definitions;
+
+        internal IField GetFieldForComparison(IFieldDefinition definition)
+        {
+            return _cache.TryGetValue(definition.Id, out var field)
+                ? field
+                : _fieldFactory(_revision, definition);
+        }
+
         public IField this[string name]
         {
             get
@@ -75,7 +85,17 @@ namespace Qwiq
         [DebuggerStepThrough]
         public bool Equals(IReadOnlyObjectWithIdCollection<IField, int>? other)
         {
-            return Comparer.FieldCollection.Equals(this, other!);
+            return other != null && Comparer.FieldCollection.Equals(this, other);
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is IReadOnlyObjectWithIdCollection<IField, int> other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return Comparer.FieldCollection.GetHashCode(this);
         }
 
         public virtual IField GetById(int id)

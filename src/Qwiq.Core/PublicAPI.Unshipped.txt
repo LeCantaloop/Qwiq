@@ -1,1 +1,5 @@
 #nullable enable
+override Qwiq.FieldCollection.Equals(object? obj) -> bool
+override Qwiq.FieldCollection.GetHashCode() -> int
+override Qwiq.RegisteredLinkTypeCollection.Equals(object? obj) -> bool
+override Qwiq.RegisteredLinkTypeCollection.GetHashCode() -> int

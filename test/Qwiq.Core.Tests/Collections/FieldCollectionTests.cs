@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
+using Qwiq.Exceptions;
 using Qwiq.Mocks;
 using Qwiq.Tests.Common;
 using Shouldly;
@@ -325,6 +327,142 @@ namespace Qwiq.Collections
         public void Then_Equals_same_reference_returns_true()
         {
             _fieldCollection1.Equals(_fieldCollection1).ShouldBeTrue();
+        }
+
+        [TestMethod]
+        public void Then_object_and_typed_equality_agree_for_shared_fields()
+        {
+            for (var i = 0; i < _fieldCollection1.Count; i++)
+            {
+                _fieldCollection2.SetField(_fieldCollection1[i]);
+            }
+
+            _fieldCollection1.Equals(_fieldCollection2).ShouldBeTrue();
+            object.Equals(_fieldCollection1, _fieldCollection2).ShouldBeTrue();
+            object.Equals(_fieldCollection2, _fieldCollection1).ShouldBeTrue();
+            _fieldCollection1.GetHashCode().ShouldBe(_fieldCollection2.GetHashCode());
+        }
+
+        [TestMethod]
+        public void Then_a_field_lookup_does_not_change_equality_or_hashing()
+        {
+            _ = _fieldCollection1["Title"];
+            _fieldCollection1.Equals(_fieldCollection2).ShouldBeFalse();
+            var hash = _fieldCollection1.GetHashCode();
+            _ = _fieldCollection1["Id"];
+            _fieldCollection1.Equals(_fieldCollection2).ShouldBeFalse();
+            _fieldCollection2.Equals(_fieldCollection1).ShouldBeFalse();
+            _fieldCollection1.GetHashCode().ShouldBe(hash);
+        }
+
+        [TestMethod]
+        public void Then_a_proxied_collection_equals_itself_even_with_fresh_field_wrappers()
+        {
+            var wit = new MockWorkItemType("Bug");
+            var item = new MockWorkItem(wit, new Dictionary<string, object?> { { "Title", "Test" } });
+            var fields = new FreshFieldCollection(item, wit.FieldDefinitions);
+            var proxy = ExceptionHandlingDynamicProxyFactory.Create<IFieldCollection>(fields);
+
+            proxy.Count.ShouldBeGreaterThan(0);
+            proxy.Equals(proxy).ShouldBeTrue();
+            proxy.Equals((object)proxy).ShouldBeTrue();
+            fields.Equals(proxy).ShouldBeTrue();
+            proxy.Equals(fields).ShouldBeTrue();
+            proxy.GetHashCode().ShouldBe(fields.GetHashCode());
+        }
+
+        [TestMethod]
+        public void Then_targetless_proxies_with_different_counts_are_not_equal()
+        {
+            var empty = new Mock<IFieldCollection>(MockBehavior.Loose);
+            var single = new Mock<IFieldCollection>(MockBehavior.Loose);
+            single.SetupGet(collection => collection.Count).Returns(1);
+            Comparer.FieldCollection.Equals(empty.Object, single.Object).ShouldBeFalse();
+        }
+
+        [TestMethod]
+        public void Then_read_only_and_live_collections_with_the_same_fields_share_a_hash()
+        {
+            var fields = new List<IField>();
+            for (var i = _fieldCollection1.Count - 1; i >= 0; i--)
+            {
+                fields.Add(_fieldCollection1[i]);
+            }
+
+            var snapshot = new FieldSnapshot(fields);
+            object.Equals(snapshot, _fieldCollection1).ShouldBeTrue();
+            object.Equals(_fieldCollection1, snapshot).ShouldBeTrue();
+            snapshot.GetHashCode().ShouldBe(_fieldCollection1.GetHashCode());
+        }
+
+        [TestMethod]
+        public void Then_hashing_and_comparing_preserve_the_cached_fields()
+        {
+            _ = _fieldCollection1["Title"];
+            using var iterator = _fieldCollection1.GetEnumerator();
+            iterator.MoveNext().ShouldBeTrue();
+            _ = _fieldCollection1.GetHashCode();
+            _ = _fieldCollection1.Equals(_fieldCollection2);
+            iterator.MoveNext().ShouldBeFalse();
+            using var other = _fieldCollection2.GetEnumerator();
+            other.MoveNext().ShouldBeFalse();
+        }
+
+        [TestMethod]
+        public void Then_custom_lookup_keys_do_not_change_field_equality()
+        {
+            var fields = new List<IField> { _fieldCollection1["Title"] };
+            var first = new FieldSnapshot(fields);
+            var second = new FieldSnapshot(fields, 1);
+
+            first.Equals(second).ShouldBeTrue();
+            second.Equals(first).ShouldBeTrue();
+            new HashSet<FieldSnapshot> { first, second }.Count.ShouldBe(1);
+            new HashSet<FieldSnapshot> { second, first }.Count.ShouldBe(1);
+        }
+
+        [TestMethod]
+        public void Then_a_field_with_a_custom_id_hashes_the_same_in_a_snapshot()
+        {
+            _fieldCollection1.SetField(new CustomIdField(_fieldCollection1[0].FieldDefinition));
+            var fields = new List<IField>();
+            for (var i = 0; i < _fieldCollection1.Count; i++)
+            {
+                fields.Add(_fieldCollection1[i]);
+            }
+
+            var snapshot = new FieldSnapshot(fields);
+            object.Equals(_fieldCollection1, snapshot).ShouldBeTrue();
+            snapshot.GetHashCode().ShouldBe(_fieldCollection1.GetHashCode());
+            new HashSet<object> { snapshot }.Contains(_fieldCollection1).ShouldBeTrue();
+        }
+
+        private sealed class CustomIdField : MockField
+        {
+            public CustomIdField(IFieldDefinition definition) : base(definition)
+            {
+            }
+
+            public override int Id => int.MaxValue;
+        }
+
+        private sealed class FieldSnapshot : ReadOnlyObjectWithIdCollection<IField, int>
+        {
+            public FieldSnapshot(List<IField> fields, int offset = 0)
+                : base(fields, field => field.ReferenceName!, field => field.Id + offset)
+            {
+            }
+        }
+
+        // The SOAP adapter creates a fresh wrapper on each indexed lookup.
+        private sealed class FreshFieldCollection : MockFieldCollection
+        {
+            public FreshFieldCollection(WorkItemCore item, IFieldDefinitionCollection definitions)
+                : base(item, definitions)
+            {
+            }
+
+            public override IField GetById(int id) => new MockField(base.GetById(id).FieldDefinition);
         }
     }
 

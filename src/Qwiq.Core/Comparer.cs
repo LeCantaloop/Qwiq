@@ -7,7 +7,7 @@ namespace Qwiq
     public static class Comparer
     {
         public static IEqualityComparer<IReadOnlyObjectWithIdCollection<IField, int>> FieldCollection { get; } =
-            ReadOnlyCollectionWithIdComparer<IField, int>.Default;
+            new FieldCollectionComparer();
 
         public static IEqualityComparer<IFieldDefinition> FieldDefinition { get; } = FieldDefinitionComparer.Default;
 

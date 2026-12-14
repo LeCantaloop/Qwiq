@@ -44,9 +44,8 @@ namespace Qwiq
             }
 
             // Then, check that all types in y exist in x (they already matched above if they exist)
-            foreach (var wit in y)
+            foreach (var witName in y.Select(wit => wit.Name))
             {
-                var witName = wit.Name;
                 if (witName == null || !x.Contains(witName))
                 {
                     return false;

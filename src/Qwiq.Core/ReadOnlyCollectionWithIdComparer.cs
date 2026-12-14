@@ -14,6 +14,13 @@ namespace Qwiq
             if (ReferenceEquals(x, null)) return false;
             if (ReferenceEquals(y, null)) return false;
 
+            // A read-only field snapshot and a live field collection share an equality contract.
+            if (x is IReadOnlyObjectWithIdCollection<IField, int> left &&
+                y is IReadOnlyObjectWithIdCollection<IField, int> right)
+            {
+                return Comparer.FieldCollection.Equals(left, right);
+            }
+
             if (x.Count != y.Count) return false;
             var source = y.ToList();
             foreach (var item in x)
@@ -35,6 +42,11 @@ namespace Qwiq
         public override int GetHashCode(IReadOnlyObjectWithIdCollection<T, TId>? obj)
         {
             if (ReferenceEquals(obj, null)) return 0;
+
+            if (obj is IReadOnlyObjectWithIdCollection<IField, int> fields)
+            {
+                return Comparer.FieldCollection.GetHashCode(fields);
+            }
 
             // IMPORTANT: The collection must be in the same order to produce the same hash
             return obj.OrderBy(p => p.Id)
