@@ -1,0 +1,47 @@
+package,version,terms,scope,sha256
+Microsoft.AspNet.WebApi.Client,6.0.0,Microsoft .NET Library,library,94d2f90b85bbfe9f21a265a8a0eff764a0d94363341544c38b1270a9604f55ba
+Microsoft.AspNet.WebApi.Core,5.2.9,Microsoft .NET Library,library,3876607b083caa2f4977757aca32904990944bc6b1919abaa8f466891e4652a8
+Microsoft.AspNetCore.Connections.Abstractions,2.3.0,Apache-2.0,standard,aaf03d2c3afcbce2da111a3189afca4675667f6ab5e67ece1ca36c058eadeb1c
+Microsoft.AspNetCore.Hosting.Abstractions,2.3.0,Apache-2.0,standard,82d89131003990ed5b88855a04b8d2ab4fe3555a6223c5b34b5dfacff131d73b
+Microsoft.AspNetCore.Hosting.Server.Abstractions,2.3.0,Apache-2.0,standard,96d299d362f7717bb6742c7524612dd57f20420c130019f8e50901b11118c5ac
+Microsoft.AspNetCore.Http.Abstractions,2.3.0,Apache-2.0,standard,36b005ce4e4873199e464dd9bbeacb72ad3e28a88061fca025b01d22dd99a5f9
+Microsoft.AspNetCore.Http.Features,2.3.0,Apache-2.0,standard,4243454b749c0cbcadd17a690134a881b175ada49024dfb04ad72702c4a8509c
+Microsoft.AspNetCore.Server.Kestrel.Core,2.3.6,Apache-2.0,standard,f87bf92d04496a95ccfe87b4b753dd6677cc658e2aaa7bb1d7e896ab3b4992c9
+Microsoft.AspNetCore.Server.Kestrel.Transport.Abstractions,2.3.0,Apache-2.0,standard,b11c7e695d4c8e034813bd54b4602c4a138cea11d0e02fb288cf2f64c66b78b6
+Microsoft.AspNetCore.WebUtilities,2.3.14,Apache-2.0,standard,af63748d079268b1f97011f1d65a7e6b9c07de566e4904c1b604bb438c50cd59
+Microsoft.NETFramework.ReferenceAssemblies.net472,1.0.3,MIT,standard,ffa0a5570a39f911399164d0581ffddef99b5e3dfbaa5f220e5ce22969bcf57c
+Microsoft.NETFramework.ReferenceAssemblies.net481,1.0.3,MIT,standard,917848bb273021e5ad42d5cd38cf5e637c52d90760ba43d1b2192ebf7bd6cf44
+Microsoft.NETFramework.ReferenceAssemblies.net48,1.0.3,MIT,standard,8a7e348538e7eb91351696911689f49e3d4f63f8bab517432bbe159b8b1104a2
+Microsoft.NETFramework.ReferenceAssemblies,1.0.3,MIT,standard,141a093f90c7645d101ccd312e6f727781c965540eb92a52280f95411a698441
+Microsoft.Net.Http.Headers,2.3.13,Apache-2.0,standard,d26abf2be0ef918654aed0f3819fef0b20975a48c5bbe4b18cf524f5a540180c
+Microsoft.TeamFoundation.DistributedTask.Common.Contracts,16.153.0,Microsoft .NET Library,library,fafc6cfa70cffab1e2f65c85bbe235fcfe4de333b6b411610b61f608e63c951e
+Microsoft.TeamFoundationServer.Client,16.153.0,Microsoft .NET Library,library,6f119d6e3b9e218c1779b2fce34fc81f90d83af3a64cae2771dd9aff813f00f8
+Microsoft.TestPlatform.ObjectModel,17.5.0,Microsoft .NET Library,test,9a3e541fe6aa564edfdd4bb4f8be3b6aa654b9d24d0b1dcb93b71b3f87f37262
+Microsoft.Testing.Extensions.Telemetry,1.2.1,Microsoft .NET Library,test,fcab21bcabaa97503bcc8d644ec796118b0e54cc8e5990d79457caaf47f3d0a8
+Microsoft.Testing.Extensions.TrxReport.Abstractions,1.2.1,Microsoft .NET Library,test,61c8802afa355410e8a86a21001636b83f93b7bc31a52a88095eb2b4404d60a4
+Microsoft.Testing.Extensions.VSTestBridge,1.2.1,Microsoft .NET Library,test,bdc7fe318bbd469fd7a72d5c03f6b3573d4a02432036b7a40fe2d95fce409eae
+Microsoft.Testing.Platform.MSBuild,1.2.1,Microsoft .NET Library,test,0740066aac2dba84fd0f15c3be44746f012f57349debbfaf199020066d27c71c
+Microsoft.VisualStudio.Services.Client,16.153.0,Microsoft .NET Library,library,e08b2cadd622345ccb4316f45d9fffd0dc8aee118f8a870719c81f4b628f1d7d
+Microsoft.VisualStudio.Services.InteractiveClient,16.153.0,Microsoft .NET Library,library,846d03367f7985ee3edbad3d0c6673a734c8b4e0ded16b5872eccb1f52dd41ab
+NETStandard.Library,1.6.0,Microsoft .NET Library,library,131588d442830918ac85c7c0787552fd1a09a61a92aa88662480bfc33dd9b55a
+NETStandard.Library,1.6.1,Microsoft .NET Library,test,88d6a7d62c7b46d9dc1960bd023019dac93bd03a313ac9843a0435d1f5e6e0fc
+Scriban.Signed,7.6.1,BSD-2-Clause,test,77d1850867ae66f8b5ff31a363c519bff9705d35f8b32618133b390198b54f42
+Shouldly,4.2.1,BSD-2-Clause,test,966b9e4851a824565c45da14c7ecce8be7b00bc9937fc38f0766c677719e600f
+Springcomp.GPLEX.Runtime,1.2.4,QUT two-clause terms,test,5ab750567ba824c583e2afa3eea5b99ca2f58e38ff60a6f695a7c732c28d4bf6
+Springcomp.GPPG.Runtime,1.2.4,QUT two-clause terms,test,33a25113fb96f16c15f14b108bc44e28823ecc55be44ea6f13d6f58a0fa47227
+System.IO,4.3.0,Microsoft .NET Library,test,aeeca74077a414fe703eb0e257284d891217799fc8f4da632b9a54f873c38916
+System.Net.Http,4.3.4,Microsoft .NET Library,test,14ca14d0aee794f2f1a038eed0d2f6d568e581af46a67028423b05845618b74d
+System.Runtime.InteropServices.RuntimeInformation,4.3.0,Microsoft .NET Library,test,318a65ebf6720ba8639b359121efa20e895d38c5b599f6f05ec76e0275c82860
+System.Runtime,4.3.0,Microsoft .NET Library,test,e75f35dd65e9048b2e03a7d4b44e57691423716750dbf966128909b7deeed118
+System.Security.Cryptography.Algorithms,4.3.1,Microsoft .NET Library,test,4253bfa69464fcec836070a2983f3aed102528839a922743d0808d3adeb75cd4
+System.Security.Cryptography.Encoding,4.3.0,Microsoft .NET Library,test,62e81ef3d37a33e35c6e572f5cc7b21d9ea46437f006fdcb3cc0e217c1e126cb
+System.Security.Cryptography.Primitives,4.3.0,Microsoft .NET Library,test,7e7162ec1dd29d58f96be05b8179db8e718dbd6ac2114e87a7fc23b235b3df5f
+System.Security.Cryptography.X509Certificates,4.3.0,Microsoft .NET Library,test,306dd5fe8c03876ef718250fb061ab68dc1a56973276ea65dc4b4f5e3e93546d
+System.Text.Encoding,4.3.0,Microsoft .NET Library,library,19cb475462d901afebaa404d86c0469ec89674acafe950ee6d8a4692e3a404b8
+System.Text.RegularExpressions,4.3.1,Microsoft .NET Library,test,0f1b046749e73e8cf20b55b5eb8cab3145f09c07474a14bd127ec8983fc624c3
+System.Xml.XPath.XmlDocument,4.3.0,Microsoft .NET Library,library,3563e77b9290baa52ded6bda453d4a5f7924a56bfa10f4c7708e823bf18134c1
+System.Xml.XmlDocument,4.3.0,Microsoft .NET Library,test,91bb95e18eeb54991f329d8a8288bc66f75ab66f4264d9a5281dc666000dbf2e
+XPath2,1.1.5,MS-PL,test,bbde04b2cd41ece489de7e2a02b521e7faa82321c0bb5db75f31193059fb6b08
+runtime.win-arm64.runtime.native.System.Data.SqlClient.sni,4.4.0,Microsoft .NET Library,library,f311a2aa4e60e2433bf7ffd28aba33983b43a6ac155c7dc29af22cec63707e1d
+runtime.win-x64.runtime.native.System.Data.SqlClient.sni,4.4.0,Microsoft .NET Library,library,1e85ca18192e7b44494f5499c409625664f9adb7d4df10fc987f217c2bd1c704
+runtime.win-x86.runtime.native.System.Data.SqlClient.sni,4.4.0,Microsoft .NET Library,library,8cf9d6cc371bb9f3b9d462c68f29d61f2d1bfb93c1a8dc4cf952a64ab39b794c
