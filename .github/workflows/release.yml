@@ -47,10 +47,19 @@ jobs:
         run: |
           $packages = @(Get-ChildItem ./packages -File -Recurse -Filter '*.nupkg')
           if (!$packages.Count) { throw 'No packages found' }
-          $suffix = '.' + $env:GITHUB_REF_NAME.Substring(1) + '.nupkg'
           foreach ($file in $packages) {
-            if (!$file.Name.EndsWith($suffix, [StringComparison]::Ordinal)) {
-              throw "Package $($file.Name) does not match tag $env:GITHUB_REF_NAME"
+            $archive = [IO.Compression.ZipFile]::OpenRead($file.FullName)
+            try {
+              $manifests = @($archive.Entries | Where-Object FullName -Like '*.nuspec')
+              if ($manifests.Count -ne 1) { throw "Invalid manifest count in $($file.Name)" }
+              $manifest = [xml]::new()
+              $manifest.Load($manifests[0].Open())
+              $version = $manifest.package.metadata.version
+              if (!$version -or "v$version" -cne $env:GITHUB_REF_NAME) {
+                throw "Package $($file.Name) does not match tag $env:GITHUB_REF_NAME"
+              }
+            } finally {
+              $archive.Dispose()
             }
           }
           if (!(Test-Path ./sbom/_manifest/spdx_2.2/manifest.spdx.json -PathType Leaf)) {
