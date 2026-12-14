@@ -76,22 +76,24 @@ fi
 REPO_ROOT=$(git rev-parse --show-toplevel)
 cd "$REPO_ROOT"
 
-# Get staged files (Added, Copied, Modified, Renamed - excluding Deleted)
-STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR)
+# Preserve path boundaries and keep partially staged files out of auto-fix.
+FILE_ARRAY=()
+MD_FILE_ARRAY=()
+CS_FILE_ARRAY=()
+while IFS= read -r -d '' file; do
+    case "$file" in
+        *.json|*.yaml|*.yml) FILE_ARRAY+=("./$file") ;;
+        *.md) MD_FILE_ARRAY+=("./$file") ;;
+        *.cs) CS_FILE_ARRAY+=("./$file") ;;
+        *) continue ;;
+    esac
+    if ! git --literal-pathspecs diff --quiet -- "$file"; then
+        echo_info "Unstaged changes in $file. Checking without auto-fix."
+        AUTOFIX=0
+    fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
 
-if [ -z "$STAGED_FILES" ]; then
-    echo_info "No staged files to check."
-    exit 0
-fi
-
-# Filter files by extension
-STAGED_MD_FILES=$(echo "$STAGED_FILES" | grep -E '\.md$' || true)
-STAGED_CS_FILES=$(echo "$STAGED_FILES" | grep -E '\.cs$' || true)
-
-#
-# 1. Formatting with pprettier (dotnet tool)
-#
-if [ -n "$STAGED_FILES" ]; then
+if [ "${#FILE_ARRAY[@]}" -gt 0 ]; then
     echo_info "Checking JSON/YAML files..."
 
     if ! command -v dotnet &> /dev/null; then
@@ -99,29 +101,26 @@ if [ -n "$STAGED_FILES" ]; then
     elif ! dotnet tool list 2>/dev/null | grep -q "packedprettier"; then
         echo_warning "pprettier not installed. Run 'dotnet tool restore'."
     else
-        # Convert newline-delimited files to bash array (SECURITY: prevents shell injection)
-        mapfile -t FILE_ARRAY <<< "$STAGED_FILES"
-
         if [ "$AUTOFIX" = "1" ]; then
             echo_action "Auto-fixing files..."
             # Fix in place
             # Use quoted array expansion to safely pass filenames
-            dotnet pprettier --write "${STAGED_FILES[@]}" 2>/dev/null || true
+            dotnet pprettier --write "${FILE_ARRAY[@]}" 2>/dev/null || true
         fi
 
         # Verify the files pass now
         # Use quoted array expansion to safely pass filenames
-        if ! dotnet pprettier --check "${STAGED_FILES[@]}" 2>&1; then
+        if ! dotnet pprettier --check "${FILE_ARRAY[@]}" 2>&1; then
             echo_error "Formatting failed."
             echo_info "  Fix with: dotnet pprettier --write ."
             EXIT_STATUS=1
         else
             # Check if files were modified by the fix
             # Use quoted array iteration to safely handle filenames with spaces/metacharacters
-            for file in "${STAGED_FILES[@]}"; do
-                if [ -f "$file" ] && ! git diff --quiet -- "$file" 2>/dev/null; then
+            for file in "${FILE_ARRAY[@]}"; do
+                if [ "$AUTOFIX" = 1 ] && [ -f "$file" ] && ! git --literal-pathspecs diff --quiet -- "$file"; then
                     echo_success "Fixed: $file"
-                    git add "$file"
+                    git --literal-pathspecs add -- "$file"
                     FILES_FIXED=1
                 fi
             done
@@ -133,15 +132,12 @@ fi
 #
 # 2. Markdown Linting with markdownlint-cli2
 #
-if [ -n "$STAGED_MD_FILES" ]; then
+if [ "${#MD_FILE_ARRAY[@]}" -gt 0 ]; then
     echo_info "Checking markdown files..."
 
     if ! command -v npx &> /dev/null; then
         echo_warning "npx not found. Skipping markdown linting."
     else
-        # Convert newline-delimited files to bash array (SECURITY: prevents shell injection)
-        mapfile -t MD_FILE_ARRAY <<< "$STAGED_MD_FILES"
-
         # First, try to auto-fix
         if [ "$AUTOFIX" = "1" ]; then
             echo_action "Auto-fixing markdown files..."
@@ -160,9 +156,9 @@ if [ -n "$STAGED_MD_FILES" ]; then
             # Check if files were modified by the fix
             # Use quoted array iteration to safely handle filenames with spaces/metacharacters
             for file in "${MD_FILE_ARRAY[@]}"; do
-                if [ -f "$file" ] && ! git diff --quiet -- "$file" 2>/dev/null; then
+                if [ "$AUTOFIX" = 1 ] && [ -f "$file" ] && ! git --literal-pathspecs diff --quiet -- "$file"; then
                     echo_success "Fixed: $file"
-                    git add "$file"
+                    git --literal-pathspecs add -- "$file"
                     FILES_FIXED=1
                 fi
             done
@@ -174,7 +170,7 @@ fi
 #
 # 3. C# Formatting with dotnet format
 #
-if [ -n "$STAGED_CS_FILES" ]; then
+if [ "${#CS_FILE_ARRAY[@]}" -gt 0 ]; then
     echo_info "Checking C# files..."
 
     if ! command -v dotnet &> /dev/null; then
@@ -182,15 +178,11 @@ if [ -n "$STAGED_CS_FILES" ]; then
     elif [ ! -f "Qwiq.sln" ]; then
         echo_warning "Qwiq.sln not found. Skipping C# formatting."
     else
-        # Convert newline-delimited files to bash array (SECURITY: prevents shell injection)
-        mapfile -t CS_FILE_ARRAY <<< "$STAGED_CS_FILES"
-
         # Build include arguments array (each --include and filename is separate element)
         # This prevents shell metacharacters in filenames from breaking the command
         CS_INCLUDE_ARGS=()
         for file in "${CS_FILE_ARRAY[@]}"; do
-            normalized_file=$(echo "$file" | sed 's/\\/\//g')
-            CS_INCLUDE_ARGS+=("--include" "$normalized_file")
+            CS_INCLUDE_ARGS+=("--include" "$file")
         done
 
         if [ "$AUTOFIX" = "1" ]; then
@@ -210,9 +202,9 @@ if [ -n "$STAGED_CS_FILES" ]; then
             # Check if files were modified by the fix
             # Use quoted array iteration to safely handle filenames with spaces/metacharacters
             for file in "${CS_FILE_ARRAY[@]}"; do
-                if [ -f "$file" ] && ! git diff --quiet -- "$file" 2>/dev/null; then
+                if [ "$AUTOFIX" = 1 ] && [ -f "$file" ] && ! git --literal-pathspecs diff --quiet -- "$file"; then
                     echo_success "Fixed: $file"
-                    git add "$file"
+                    git --literal-pathspecs add -- "$file"
                     FILES_FIXED=1
                 fi
             done

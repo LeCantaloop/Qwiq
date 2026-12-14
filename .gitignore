@@ -348,3 +348,6 @@ StrykerOutput/
 
 #Ignore cursor AI rules
 .cursor/rules/codacy.mdc
+
+# Machine-specific agent permissions
+.claude/settings.local.json
