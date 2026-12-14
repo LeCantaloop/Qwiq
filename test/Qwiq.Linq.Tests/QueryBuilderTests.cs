@@ -223,6 +223,29 @@ namespace Qwiq.Linq
     }
 
     [TestClass]
+    public class UnsupportedContains : WiqlQueryBuilderContextSpecification
+    {
+        private static readonly string[] Prefixes = { "draft" };
+
+        private static bool Contains(string title) => title.StartsWith("draft", StringComparison.Ordinal);
+
+        private static bool Contains(string[] prefixes, string title) =>
+            prefixes.Any(prefix => title.StartsWith(prefix, StringComparison.Ordinal));
+
+        [TestMethod]
+        public void RejectsCustomPredicate()
+        {
+            Shouldly.Should.Throw<NotSupportedException>(() => Query.Where(item => Contains(item.Title!)).ToString());
+        }
+
+        [TestMethod]
+        public void RejectsCustomPrefixMatch()
+        {
+            Shouldly.Should.Throw<NotSupportedException>(() => Query.Where(item => Contains(Prefixes, item.Title!)).ToString());
+        }
+    }
+
+    [TestClass]
     // ReSharper disable once InconsistentNaming
     public class when_a_query_has_a_field_that_should_be_in_a_list_of_Collection_string_values : WiqlQueryBuilderContextSpecification
     {
