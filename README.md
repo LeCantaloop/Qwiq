@@ -19,6 +19,12 @@ Qwiq makes testing your apps a breeze. Everything has an interface. Everything u
 ### 3. Easier to understand
 How often do you update a work item? How often do you create a new security group? We stripped out the rarely used stuff to make interfaces cleaner and the relationships between types simpler. Missing something you can't live without? Send us a pull request!
 
+## Framework requirements
+
+Qwiq 11 requires .NET Framework 4.7.2 or later. Retarget your application before upgrading. Applications that must stay on .NET Framework 4.6 can continue to use Qwiq 10.
+
+To build from source on Windows, install the .NET Framework 4.7.2 Developer Pack.
+
 ## How to install it
 We have two ways you can install our packages: through NuGet.org which contains our stable packages only, and MyGet.org, which contains vNext and stable packages.
 
