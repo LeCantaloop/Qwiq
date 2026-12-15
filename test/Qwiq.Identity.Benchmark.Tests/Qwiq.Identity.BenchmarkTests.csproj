@@ -5,6 +5,7 @@
   <PropertyGroup>
     <ProjectGuid>{26DFD8E0-C486-4EAE-BA7F-277A40AF5CC2}</ProjectGuid>
     <OutputType>Library</OutputType>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Qwiq.Identity.BenchmarkTests</RootNamespace>
     <AssemblyName>Qwiq.Identity.BenchmarkTests</AssemblyName>

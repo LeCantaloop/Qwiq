@@ -4,6 +4,7 @@
   <PropertyGroup>
     <ProjectGuid>{D9ED32D7-03FA-468B-AD1A-249CEF9C6CDB}</ProjectGuid>
     <OutputType>Library</OutputType>
+    <GenerateBindingRedirectsOutputType>true</GenerateBindingRedirectsOutputType>
     <AppDesignerFolder>Properties</AppDesignerFolder>
     <RootNamespace>Qwiq.Benchmark</RootNamespace>
     <AssemblyName>Qwiq.Benchmark</AssemblyName>
