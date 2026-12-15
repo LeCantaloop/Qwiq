@@ -2,8 +2,6 @@
 
 This directory contains the configuration for the Qwiq development container, which provides a consistent development environment for GitHub Codespaces, VS Code Remote Containers, and other devcontainer-compatible tools.
 
-**For GitHub Copilot Workspace users**: See [../.github/copilot-setup.sh](../.github/copilot-setup.sh) for Copilot Workspace setup.
-
 ## What Gets Configured
 
 The devcontainer automatically sets up:
@@ -85,4 +83,3 @@ bash .devcontainer/setup.sh
 
 - [CONTRIBUTING.md](../CONTRIBUTING.md) - Git hooks documentation
 - [.githooks/pre-commit](../.githooks/pre-commit) - Pre-commit hook implementation
-- [.agents/retrospective/markdown-lint-incident.md](../.agents/retrospective/markdown-lint-incident.md) - Background on why automatic setup is important

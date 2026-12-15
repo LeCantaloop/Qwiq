@@ -1,12 +1,17 @@
 
 # Created by https://www.gitignore.io/api/windows,visualstudio
 
-### Agent Working Files ###
-# AI agent working directory (task lists, memory, scripts)
-!.agents/
-
-### AI Tooling ###
-# Codebase indexing (MCP servers)
+# Local assistant workspaces and generated notes
+/.agents/
+/.claude/
+/.cursor/
+/.serena/
+/claude/skills/
+/.github/agents/
+/.github/instructions/
+/.github/copilot-instructions.md
+AGENTS.md
+/CLAUDE.md
 .codebase-index.json
 .codebase-intelligence.json
 
@@ -340,14 +345,3 @@ __pycache__/
 
 # Stryker.NET mutation testing output
 StrykerOutput/
-
-
-#Ignore vscode AI rules
-.github/instructions/codacy.instructions.md
-
-
-#Ignore cursor AI rules
-.cursor/rules/codacy.mdc
-
-# Machine-specific agent permissions
-.claude/settings.local.json

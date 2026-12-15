@@ -8,11 +8,11 @@
     and groups CS8xxx warnings by diagnostic code.
 
 .PARAMETER ReportPath
-    Optional path to save the report. Defaults to .agents/CS8xxx-baseline.md
+    Optional path to save the report. Defaults to artifacts/CS8xxx-baseline.md
 
 .EXAMPLE
     ./scripts/Count-NullableWarnings.ps1
-    Outputs warning counts to console and saves to .agents/CS8xxx-baseline.md
+    Outputs warning counts to console and saves to artifacts/CS8xxx-baseline.md
 
 .EXAMPLE
     ./scripts/Count-NullableWarnings.ps1 -ReportPath ./warnings-report.md
@@ -22,7 +22,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $false)]
-    [string]$ReportPath = ".agents/CS8xxx-baseline.md"
+    [string]$ReportPath = "artifacts/CS8xxx-baseline.md"
 )
 
 $ErrorActionPreference = "Stop"

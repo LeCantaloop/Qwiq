@@ -150,9 +150,7 @@ dotnet test test/Qwiq.Package.Tests/Qwiq.Package.Tests.csproj -c Release
 
 ### References
 
-- Feature request: `docs/issues/verify-nupkg-snupkg-support.md`
 - Test implementation: `test/Qwiq.Package.Tests/PackageTests.cs`
-- MIGRATION_NOTES.md: Package testing modernization section
 
 ## Workflow Overview
 

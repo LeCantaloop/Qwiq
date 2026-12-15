@@ -112,9 +112,6 @@ Contributors and users get debugging automatically:
 
 ## References
 
-- **Full Analysis**: `.agents/architecture/002-symbols-consensus-recommendation.md`
-- **Recommendation**: `.agents/architecture/RECOMMENDATION-FOR-MAINTAINER.md`
-- **Decision Summary**: `.agents/architecture/DECISION-SUMMARY-embedded-symbols.md`
 - **Microsoft Guidance**: [Publish symbol packages](https://learn.microsoft.com/en-us/nuget/create-packages/symbol-packages-snupkg)
 
 ## Notes
