@@ -1,5 +1,6 @@
-﻿using Microsoft.VisualStudio.Services.Identity;
-using System;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using JetBrains.Annotations;
 using Microsoft.VisualStudio.Services.Common;
 
@@ -7,6 +8,28 @@ namespace Qwiq
 {
     public class IdentityDescriptor : IIdentityDescriptor, IComparable<IdentityDescriptor>, IEquatable<IdentityDescriptor>
     {
+        // The SDK removed IdentityTypeMapper after 15.112.1. These IDs determine
+        // descriptor ordering, equality and the value exposed to derived classes.
+        private static readonly Dictionary<byte, string> TypeNames = new Dictionary<byte, string>
+        {
+            [3] = "System.Security.Principal.WindowsIdentity",
+            [4] = "Microsoft.TeamFoundation.Identity",
+            [5] = "Microsoft.IdentityModel.Claims.ClaimsIdentity",
+            [6] = "Microsoft.TeamFoundation.BindPendingIdentity",
+            [7] = "Microsoft.TeamFoundation.UnauthenticatedIdentity",
+            [8] = "Microsoft.TeamFoundation.ServiceIdentity",
+            [9] = "Microsoft.TeamFoundation.AggregateIdentity",
+            [10] = "Microsoft.TeamFoundation.ImportedIdentity",
+            [100] = "Microsoft.VisualStudio.Services.Identity.ServerTestIdentity",
+            [252] = "System:Scope",
+            [253] = "System:License",
+            [254] = "System:ServicePrincipal",
+            [255] = "Microsoft.VisualStudio.Services.Identity.UnknownIdentity",
+        };
+
+        private static readonly Dictionary<string, byte> TypeIds =
+            TypeNames.ToDictionary(pair => pair.Value, pair => pair.Key, StringComparer.OrdinalIgnoreCase);
+
         [NotNull] private string _identifier;
 
         /// <summary>
@@ -42,12 +65,12 @@ namespace Qwiq
 
         public string IdentityType
         {
-            get => IdentityTypeMapper.Instance.GetTypeNameFromId(IdentityTypeId);
+            get => TypeNames[IdentityTypeId];
             private set
             {
                 if (string.IsNullOrEmpty(value)) throw new ArgumentNullException(nameof(value));
                 if (value.Length > IdentityConstants.MaxTypeLength) throw new ArgumentOutOfRangeException(nameof(value));
-                IdentityTypeId = IdentityTypeMapper.Instance.GetTypeIdFromName(value);
+                IdentityTypeId = TypeIds.TryGetValue(value, out var id) ? id : byte.MaxValue;
             }
         }
 
@@ -86,7 +109,7 @@ namespace Qwiq
 
         public override string ToString()
         {
-            return IdentityTypeMapper.Instance.GetTypeNameFromId(IdentityTypeId) + ";" + _identifier;
+            return IdentityType + ";" + _identifier;
         }
     }
 }
