@@ -1,6 +1,9 @@
 using Microsoft.VisualStudio.Services.Common;
 using Microsoft.VisualStudio.Services.WebApi;
 using System;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Qwiq.Client.Rest
 {
@@ -14,7 +17,8 @@ namespace Qwiq.Client.Rest
 
         protected override ITeamProjectCollection ConnectToTfsCollection(Uri endpoint, VssCredentials credentials)
         {
-            var tfsServer = new VssConnection(endpoint, credentials);
+            var transport = new VssHttpMessageHandler(credentials, VssClientHttpRequestSettings.Default.Clone());
+            var tfsServer = new VssConnection(endpoint, transport, new[] { new MicrosoftAccountHandler() });
 
             tfsServer.Settings.BypassProxyOnLocal = true;
             tfsServer.Settings.CompressionEnabled = true;
@@ -22,6 +26,30 @@ namespace Qwiq.Client.Rest
             tfsServer.ConnectAsync(VssConnectMode.Automatic).GetAwaiter().GetResult();
             if (!tfsServer.HasAuthenticated) throw new InvalidOperationException("Could not connect.");
             return tfsServer.AsProxy() ?? throw new InvalidOperationException("Failed to create proxy for TFS connection.");
+        }
+
+        // Azure DevOps Services can resolve a personal Microsoft account as a different
+        // identity without the same pass-through header used by the Azure DevOps CLI.
+        internal sealed class MicrosoftAccountHandler : DelegatingHandler
+        {
+            private const string Header = "X-VSS-ForceMsaPassThrough";
+
+            protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+            {
+                if (IsHostedService(request.RequestUri) && !request.Headers.Contains(Header))
+                {
+                    request.Headers.Add(Header, "true");
+                }
+
+                return base.SendAsync(request, cancellationToken);
+            }
+
+            private static bool IsHostedService(Uri? uri)
+            {
+                return uri != null && uri.Scheme == Uri.UriSchemeHttps &&
+                    (uri.Host.Equals("dev.azure.com", StringComparison.OrdinalIgnoreCase) ||
+                     uri.Host.EndsWith(".visualstudio.com", StringComparison.OrdinalIgnoreCase));
+            }
         }
 
         // ReSharper disable ClassNeverInstantiated.Local
