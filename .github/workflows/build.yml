@@ -1,0 +1,65 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [develop, "staging/**"]
+
+permissions:
+  contents: read
+
+# Skip release stamping on both runners. GitVersionTask 4 cannot load libgit2 on Mono.
+env:
+  WriteVersionInfoToBuildLog: 'false'
+  UpdateAssemblyInfo: 'false'
+  GenerateGitVersionInformation: 'false'
+  GetVersion: 'false'
+  TEST_FILTER: 'TestCategory!=localOnly&TestCategory!=Benchmark&TestCategory!=SOAP&TestCategory!=REST'
+
+jobs:
+  windows:
+    name: Build (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+        with:
+          persist-credentials: false
+      - name: Build and test on .NET Framework
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.Component.MSBuild -property installationPath
+          nuget restore Qwiq.sln -NonInteractive
+          # Current Visual Studio images no longer ship the 4.6 targeting pack.
+          nuget install Microsoft.NETFramework.ReferenceAssemblies.net46 -Version 1.0.3 -OutputDirectory packages -NonInteractive
+          $refs = "$PWD\packages\Microsoft.NETFramework.ReferenceAssemblies.net46.1.0.3\build"
+          $targets = "$PWD\packages\Microsoft.Net.Compilers.2.10.0\tools\Microsoft.CSharp.Core.targets"
+          & "$vs\MSBuild\Current\Bin\MSBuild.exe" Qwiq.sln /p:Configuration=Release /p:TargetFrameworkRootPath="$refs\" /p:CSharpCoreTargetsPath="$targets" /verbosity:minimal
+          foreach ($suite in 'Core', 'Identity', 'Linq', 'Mapper') {
+            & "$vs\Common7\IDE\Extensions\TestPlatform\vstest.console.exe" "test/Qwiq.$suite.Tests/bin/Release/Qwiq.$suite.UnitTests.dll" "/TestCaseFilter:$env:TEST_FILTER" -- RunConfiguration.TreatNoTestsAsError=true
+          }
+
+  linux:
+    name: Build (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mono:6.12.0.182@sha256:d2ae1881a608fb6401bcebbf0d444fc2fcadf0db27f07c87153a79e7b14e861a
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6
+        with:
+          persist-credentials: false
+      - name: Build and test on Mono
+        shell: bash
+        run: |
+          nuget restore Qwiq.sln -NonInteractive
+          nuget install Microsoft.TestPlatform -Version 17.14.1 -OutputDirectory packages -NonInteractive
+          targets="$PWD/packages/Microsoft.Net.Compilers.2.10.0/tools/Microsoft.CSharp.Core.targets"
+          msbuild Qwiq.sln /p:Configuration=Release /p:CSharpCoreTargetsPath="$targets" /verbosity:minimal
+          # MSTest 1.2 can silently skip discovery after the first assembly on Mono.
+          for suite in Core Identity Linq Mapper; do
+            mono packages/Microsoft.TestPlatform.17.14.1/tools/net462/Common7/IDE/Extensions/TestPlatform/vstest.console.exe \
+              "test/Qwiq.$suite.Tests/bin/Release/Qwiq.$suite.UnitTests.dll" \
+              "/TestCaseFilter:$TEST_FILTER" -- RunConfiguration.TreatNoTestsAsError=true
+          done
