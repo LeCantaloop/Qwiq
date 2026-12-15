@@ -21,7 +21,6 @@
     <PackageVersion Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" />
 
     <!-- Azure DevOps / TFS Client Libraries -->
-    <!-- Use version 16.153.0 which is the last version with IdentityTypeMapper and compatible constructor signatures -->
     <PackageVersion Include="Microsoft.VisualStudio.Services.Client" Version="16.153.0" />
     <PackageVersion Include="Microsoft.VisualStudio.Services.InteractiveClient" Version="16.153.0" />
     <PackageVersion Include="Microsoft.TeamFoundationServer.Client" Version="16.153.0" />

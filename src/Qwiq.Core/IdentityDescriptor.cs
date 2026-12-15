@@ -1,5 +1,6 @@
-using Microsoft.VisualStudio.Services.Identity;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.VisualStudio.Services.Common;
 
@@ -16,6 +17,28 @@ namespace Qwiq
     [SuppressMessage("Design", "CA1036:Override methods on comparable types", Justification = "Comparison operators are not used in this codebase; IComparable is implemented for sorting/dictionary key purposes only.")]
     public class IdentityDescriptor : IIdentityDescriptor, IComparable<IdentityDescriptor>, IEquatable<IdentityDescriptor>
     {
+        // The SDK removed IdentityTypeMapper after 15.112.1. These IDs determine
+        // descriptor ordering, equality and the value exposed to derived classes.
+        private static readonly Dictionary<byte, string> TypeNames = new Dictionary<byte, string>
+        {
+            [3] = "System.Security.Principal.WindowsIdentity",
+            [4] = "Microsoft.TeamFoundation.Identity",
+            [5] = "Microsoft.IdentityModel.Claims.ClaimsIdentity",
+            [6] = "Microsoft.TeamFoundation.BindPendingIdentity",
+            [7] = "Microsoft.TeamFoundation.UnauthenticatedIdentity",
+            [8] = "Microsoft.TeamFoundation.ServiceIdentity",
+            [9] = "Microsoft.TeamFoundation.AggregateIdentity",
+            [10] = "Microsoft.TeamFoundation.ImportedIdentity",
+            [100] = "Microsoft.VisualStudio.Services.Identity.ServerTestIdentity",
+            [252] = "System:Scope",
+            [253] = "System:License",
+            [254] = "System:ServicePrincipal",
+            [255] = "Microsoft.VisualStudio.Services.Identity.UnknownIdentity",
+        };
+
+        private static readonly Dictionary<string, byte> TypeIds =
+            TypeNames.ToDictionary(pair => pair.Value, pair => pair.Key, StringComparer.OrdinalIgnoreCase);
+
         private string _identifier = null!;
 
         /// <summary>
@@ -34,7 +57,20 @@ namespace Qwiq
         /// </example>
         public IdentityDescriptor(string identityType, string identifier)
         {
-            IdentityType = identityType;
+            if (string.IsNullOrEmpty(identityType))
+            {
+                throw new ArgumentNullException(nameof(identityType));
+            }
+
+            if (identityType.Length > IdentityConstants.MaxTypeLength)
+            {
+                throw new ArgumentOutOfRangeException(nameof(identityType));
+            }
+
+            // SOAP sends the original name for types the legacy SDK did not know.
+            var known = TypeIds.TryGetValue(identityType, out var id);
+            IdentityTypeId = known ? id : byte.MaxValue;
+            IdentityType = known ? TypeNames[id] : identityType;
             Identifier = identifier;
         }
 
@@ -49,36 +85,32 @@ namespace Qwiq
             }
         }
 
-        public string IdentityType
-        {
-            get => IdentityTypeMapper.Instance.GetTypeNameFromId(IdentityTypeId);
-            private set
-            {
-                if (string.IsNullOrEmpty(value)) throw new ArgumentNullException(nameof(value));
-                if (value.Length > IdentityConstants.MaxTypeLength) throw new ArgumentOutOfRangeException(nameof(value));
-                IdentityTypeId = IdentityTypeMapper.Instance.GetTypeIdFromName(value);
-            }
-        }
+        public string IdentityType { get; }
 
-        protected internal byte IdentityTypeId { get; private set; }
+        protected internal byte IdentityTypeId { get; }
 
         public int CompareTo(IdentityDescriptor? other)
         {
-            if (this == other) return 0;
-            if (this == null && other != null) return -1;
-            if (this != null && other == null) return 1;
+            if (other == null)
+            {
+                return 1;
+            }
 
-            var num = 0;
-            if (IdentityTypeId > other!.IdentityTypeId) num = 1;
-            else if (IdentityTypeId < other!.IdentityTypeId) num = -1;
+            var order = IdentityTypeId.CompareTo(other.IdentityTypeId);
+            if (order == 0 && IdentityTypeId == byte.MaxValue)
+            {
+                order = StringComparer.OrdinalIgnoreCase.Compare(IdentityType, other.IdentityType);
+            }
 
-            if (num == 0) num = StringComparer.OrdinalIgnoreCase.Compare(Identifier, other!.Identifier);
-            return num;
+            return order != 0 ? order : StringComparer.OrdinalIgnoreCase.Compare(Identifier, other.Identifier);
         }
 
         public override int GetHashCode()
         {
-            return IdentityTypeId ^ StringComparer.OrdinalIgnoreCase.GetHashCode(Identifier);
+            var typeHash = IdentityTypeId == byte.MaxValue
+                ? StringComparer.OrdinalIgnoreCase.GetHashCode(IdentityType)
+                : IdentityTypeId;
+            return typeHash ^ StringComparer.OrdinalIgnoreCase.GetHashCode(Identifier);
         }
 
         /// <inheritdoc />
@@ -95,7 +127,7 @@ namespace Qwiq
 
         public override string ToString()
         {
-            return IdentityTypeMapper.Instance.GetTypeNameFromId(IdentityTypeId) + ";" + _identifier;
+            return IdentityType + ";" + _identifier;
         }
 
     }
