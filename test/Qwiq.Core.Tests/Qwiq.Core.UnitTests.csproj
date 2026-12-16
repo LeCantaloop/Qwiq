@@ -24,10 +24,6 @@
     <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="5.2.3" />
     <PackageReference Include="Microsoft.AspNet.WebApi.Core" Version="5.2.3" />
     <PackageReference Include="Microsoft.IdentityModel.Clients.ActiveDirectory" Version="3.17.2" />
-    <PackageReference Include="Microsoft.Net.Compilers" Version="2.10.0">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
     <PackageReference Include="Microsoft.TeamFoundation.DistributedTask.Common.Contracts" Version="15.131.2" />
     <PackageReference Include="Microsoft.TeamFoundationServer.Client" Version="15.131.2" />
     <PackageReference Include="Microsoft.TeamFoundationServer.ExtendedClient" Version="15.131.2" />

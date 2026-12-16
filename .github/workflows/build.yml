@@ -34,8 +34,7 @@ jobs:
           # Use the same 4.7.2 reference assemblies on each Windows runner.
           nuget install Microsoft.NETFramework.ReferenceAssemblies.net472 -Version 1.0.3 -OutputDirectory packages -NonInteractive
           $refs = "$PWD\packages\Microsoft.NETFramework.ReferenceAssemblies.net472.1.0.3\build"
-          $targets = "$PWD\packages\Microsoft.Net.Compilers.2.10.0\tools\Microsoft.CSharp.Core.targets"
-          & "$vs\MSBuild\Current\Bin\MSBuild.exe" Qwiq.sln /p:Configuration=Release /p:TargetFrameworkRootPath="$refs\" /p:CSharpCoreTargetsPath="$targets" /verbosity:minimal
+          & "$vs\MSBuild\Current\Bin\MSBuild.exe" Qwiq.sln /p:Configuration=Release /p:TargetFrameworkRootPath="$refs\" /verbosity:minimal
           foreach ($suite in 'Core', 'Identity', 'Linq', 'Mapper') {
             & "$vs\Common7\IDE\Extensions\TestPlatform\vstest.console.exe" "test/Qwiq.$suite.Tests/bin/Release/Qwiq.$suite.UnitTests.dll" "/TestCaseFilter:$env:TEST_FILTER" -- RunConfiguration.TreatNoTestsAsError=true
           }
@@ -55,8 +54,7 @@ jobs:
         run: |
           nuget restore Qwiq.sln -NonInteractive
           nuget install Microsoft.TestPlatform -Version 17.14.1 -OutputDirectory packages -NonInteractive
-          targets="$PWD/packages/Microsoft.Net.Compilers.2.10.0/tools/Microsoft.CSharp.Core.targets"
-          msbuild Qwiq.sln /p:Configuration=Release /p:CSharpCoreTargetsPath="$targets" /verbosity:minimal
+          msbuild Qwiq.sln /p:Configuration=Release /verbosity:minimal
           # MSTest 1.2 can silently skip discovery after the first assembly on Mono.
           for suite in Core Identity Linq Mapper; do
             mono packages/Microsoft.TestPlatform.17.14.1/tools/net462/Common7/IDE/Extensions/TestPlatform/vstest.console.exe \
