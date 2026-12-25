@@ -47,4 +47,9 @@
     <DefineConstants>TRACE</DefineConstants>
   </PropertyGroup>
 
+  <!-- The version task fails on Mono, which loads an older Newtonsoft.Json. Mono builds have no version stamp. -->
+  <ItemGroup Condition="'$(MSBuildRuntimeType)' != 'Mono'">
+    <PackageReference Include="Nerdbank.GitVersioning" Version="3.9.50" PrivateAssets="all" />
+  </ItemGroup>
+
 </Project>
