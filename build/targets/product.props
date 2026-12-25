@@ -20,6 +20,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\AssemblyInfo.Common.cs" Link="Properties\AssemblyInfo.Common.cs" />
-    <PackageReference Include="GitVersionTask" Version="4.0.0" PrivateAssets="all" />
+    <PackageReference Include="GitVersionTask" Version="5.5.1" PrivateAssets="all" />
   </ItemGroup>
 </Project>
