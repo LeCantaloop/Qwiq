@@ -11,7 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Castle.Core" Version="4.0.0" />
     <PackageReference Include="Microsoft.AspNet.WebApi.Client" Version="5.2.3" />
-    <PackageReference Include="Microsoft.IdentityModel.Clients.ActiveDirectory" Version="3.17.2" />
+    <PackageReference Include="Microsoft.IdentityModel.Clients.ActiveDirectory" Version="5.3.0" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="5.7.0" />
     <PackageReference Include="Microsoft.IdentityModel.Logging" Version="5.7.0" />
     <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="5.7.0" />
