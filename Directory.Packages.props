@@ -66,6 +66,8 @@
     <PackageVersion Include="WireMock.Net" Version="1.17.0" />
     <!-- Security: the WireMock.Net dependency chain ships Scriban.Signed 5.5.0 and 2.1.4, both flagged by 13 advisories (GHSA-5wr9-m6jw-xx44 critical; highest patched version 7.2.1). Pin transitively to the current release. -->
     <PackageVersion Include="Scriban.Signed" Version="7.6.1" />
+    <!-- Security: GHSA-r5w3-c3gf-w53h (high) flags YamlDotNet before 18.1.2. WireMock.Net.OpenApiParser pulls in 8.1.0. -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
     <!-- Scriban.Signed pulls in System.Text.Json 10.0.8 on .NET Framework. Both GHSA-jhxf-6qff-p2jg and GHSA-mr7c-36pq-2g89 are fixed in 10.0.16. -->
     <PackageVersion Include="System.Text.Json" Version="10.0.16" Condition="'$(MSBuildProjectName)' == 'Qwiq.Core.UnitTests'" />
 

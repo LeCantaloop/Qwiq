@@ -174,6 +174,10 @@ docs: update contributing guide with sandbox details
 5. Address any review feedback
 6. Once approved, your PR will be merged
 
+### Work With Agents
+
+The repository declares its agent plugins for GitHub Copilot CLI and Claude Code. See [Software factory](docs/factory.md) for the setup and the assess-to-ship flow.
+
 ### Work Incrementally
 
 - **Small commits** - Each commit should represent ONE logical change

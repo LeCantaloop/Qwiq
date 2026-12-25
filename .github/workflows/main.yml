@@ -40,6 +40,11 @@ jobs:
       - name: Setup .NET SDK
         uses: ./.github/actions/setup-dotnet
 
+      - name: Check factory setup
+        if: matrix.os == 'ubuntu-latest'
+        shell: pwsh
+        run: ./scripts/Invoke-Factory.ps1 -Stage Check
+
       - name: Restore and Build (Windows)
         # Windows: Build with packing enabled via GeneratePackageOnBuild.
         # This produces packages for all target frameworks including net472.

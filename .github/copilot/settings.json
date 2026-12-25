@@ -1,0 +1,20 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-agents": {
+      "source": {
+        "source": "github",
+        "repo": "rjmurillo/ai-agents"
+      }
+    },
+    "github-copilot-modernization": {
+      "source": {
+        "source": "github",
+        "repo": "microsoft/github-copilot-modernization"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "project-toolkit@ai-agents": true,
+    "github-copilot-modernization@github-copilot-modernization": true
+  }
+}

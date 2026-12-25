@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-agents": {
+      "source": {
+        "source": "github",
+        "repo": "rjmurillo/ai-agents"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "project-toolkit@ai-agents": true
+  }
+}

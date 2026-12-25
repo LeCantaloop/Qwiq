@@ -1,6 +1,6 @@
 {
   "name": "Qwiq Development Container",
-  "image": "mcr.microsoft.com/devcontainers/dotnet:1-8.0",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:3-10.0",
   "features": {
     "ghcr.io/devcontainers/features/node:1": {
       "version": "lts"

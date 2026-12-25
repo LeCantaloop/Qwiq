@@ -3,13 +3,17 @@
 
 # Local assistant workspaces and generated notes
 /.agents/
-/.claude/
+/.claude/*
+# Shared plugin settings for the software factory (docs/factory.md)
+!/.claude/settings.json
 /.cursor/
 /.serena/
 /claude/skills/
 /.github/agents/
 /.github/instructions/
 /.github/copilot-instructions.md
+/.github/copilot/settings.local.json
+/.github/modernize/
 AGENTS.md
 /CLAUDE.md
 .codebase-index.json
