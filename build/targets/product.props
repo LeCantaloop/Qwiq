@@ -3,8 +3,6 @@
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <!-- GitVersionTask turns this off for SDK projects. Without it, the DLLs have version 0.0.0.0. -->
-    <UpdateAssemblyInfo Condition="'$(UpdateAssemblyInfo)' == ''">true</UpdateAssemblyInfo>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CodeAnalysisRuleSet>..\..\build\rulesets\ship.ruleset</CodeAnalysisRuleSet>
   </PropertyGroup>
@@ -20,6 +18,5 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\AssemblyInfo.Common.cs" Link="Properties\AssemblyInfo.Common.cs" />
-    <PackageReference Include="GitVersionTask" Version="4.0.0" PrivateAssets="all" />
   </ItemGroup>
 </Project>
