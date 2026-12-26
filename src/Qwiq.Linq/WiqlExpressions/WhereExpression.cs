@@ -14,7 +14,7 @@ namespace Qwiq.Linq.WiqlExpressions
 
         public override ExpressionType NodeType => (ExpressionType)WiqlExpressionType.Where;
 
-        public override Type Type { get; }
+        public sealed override Type Type { get; }
 
         internal Expression Source { get; private set; }
 

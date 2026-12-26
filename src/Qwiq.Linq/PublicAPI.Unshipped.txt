@@ -1,1 +1,23 @@
 #nullable enable
+*REMOVED*override Qwiq.Linq.WiqlExpressions.AsOfExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.ContainsExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.IndexerExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.InExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.InGroupExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.NotInGroupExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.OrderExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.SelectExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.UnderExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.WasEverExpression.Type.get -> System.Type!
+*REMOVED*override Qwiq.Linq.WiqlExpressions.WhereExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.AsOfExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.ContainsExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.IndexerExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.InExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.InGroupExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.NotInGroupExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.OrderExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.SelectExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.UnderExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.WasEverExpression.Type.get -> System.Type!
+override sealed Qwiq.Linq.WiqlExpressions.WhereExpression.Type.get -> System.Type!

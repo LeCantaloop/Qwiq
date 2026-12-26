@@ -16,7 +16,7 @@ namespace Qwiq.Linq.WiqlExpressions
             Projection = projection;
         }
 
-        public override Type Type { get; }
+        public sealed override Type Type { get; }
 
         public override ExpressionType NodeType => (ExpressionType)WiqlExpressionType.Select;
     }
