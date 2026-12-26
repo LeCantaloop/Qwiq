@@ -13,12 +13,10 @@ namespace Qwiq.Identity
             if (r != null)
             {
                 var kvp = r.FirstOrDefault();
-                if (!EqualityComparer<KeyValuePair<string, object>>.Default.Equals(kvp, default(KeyValuePair<string, object>)))
+                if (!EqualityComparer<KeyValuePair<string, object>>.Default.Equals(kvp, default(KeyValuePair<string, object>))
+                    && kvp.Value != null)
                 {
-                    if (kvp.Value != null)
-                    {
-                        return kvp.Value;
-                    }
+                    return kvp.Value;
                 }
             }
 
