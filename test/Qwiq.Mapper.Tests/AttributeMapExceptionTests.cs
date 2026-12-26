@@ -166,6 +166,60 @@ namespace Qwiq.Mapper
     }
 
     /// <summary>
+    /// Pins the exact message text, including incomplete type and property context.
+    /// </summary>
+    [TestClass]
+    public class Given_AttributeMapException_with_partial_context
+    {
+        private static readonly string NL = Environment.NewLine;
+        private static readonly IWorkItem Source =
+            new MockWorkItem(new MockWorkItemType("Bug"), new Dictionary<string, object?> { { "Id", 1 } });
+        private static readonly PropertyInfo Property = typeof(TestModel).GetProperty(nameof(TestModel.Title))!;
+        private static readonly string TypesText = $"{NL}{NL}Mapping types:{NL}Bug -> {typeof(TestModel).FullName}";
+        private static readonly string PropertyText = $"{NL}{NL}Property:{NL}System.Title -> Title";
+
+        [TestMethod]
+        public void Complete_context_adds_both_sections()
+        {
+            MessageFor(new TypePair(Source, typeof(TestModel)), new PropertyMap(Property, "System.Title"))
+                .ShouldBe("Failed" + TypesText + PropertyText);
+        }
+
+        [TestMethod]
+        public void Default_structs_add_no_sections()
+        {
+            MessageFor(default(TypePair), default(PropertyMap)).ShouldBe("Failed");
+        }
+
+        [TestMethod]
+        public void Null_source_or_destination_omits_the_types_section()
+        {
+            var map = new PropertyMap(Property, "System.Title");
+            MessageFor(new TypePair(null!, typeof(TestModel)), map).ShouldBe("Failed" + PropertyText);
+            MessageFor(new TypePair(Source, null!), map).ShouldBe("Failed" + PropertyText);
+        }
+
+        [TestMethod]
+        public void Missing_property_or_field_omits_the_property_section()
+        {
+            var types = new TypePair(Source, typeof(TestModel));
+            MessageFor(types, new PropertyMap(null!, "System.Title")).ShouldBe("Failed" + TypesText);
+            MessageFor(types, new PropertyMap(Property, null!)).ShouldBe("Failed" + TypesText);
+            MessageFor(types, new PropertyMap(Property, string.Empty)).ShouldBe("Failed" + TypesText);
+        }
+
+        private static string MessageFor(TypePair types, PropertyMap map)
+        {
+            return new AttributeMapException("Failed", new InvalidOperationException("Inner"), types, map).Message;
+        }
+
+        private class TestModel
+        {
+            public string? Title { get; set; }
+        }
+    }
+
+    /// <summary>
     /// Tests for PropertyMap struct.
     /// </summary>
     [TestClass]

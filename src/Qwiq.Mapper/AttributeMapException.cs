@@ -59,16 +59,20 @@ namespace Qwiq.Mapper
                 var message = _message ?? string.Empty;
                 var newLine = Environment.NewLine;
 
-                if (Types?.Source != null && Types?.Destination != null)
+                // The default structs hold only nulls, so a missing value adds no section.
+                var types = Types.GetValueOrDefault();
+                var propertyMap = PropertyMap.GetValueOrDefault();
+
+                if (types.Source != null && types.Destination != null)
                 {
                     message = $"{message}{newLine}{newLine}Mapping types:";
-                    message += $"{newLine}{Types?.Source.WorkItemType} -> {Types?.Destination.FullName}";
+                    message += $"{newLine}{types.Source.WorkItemType} -> {types.Destination.FullName}";
                 }
 
-                if (PropertyMap?.DestinationProperty != null && !string.IsNullOrEmpty(PropertyMap?.SourceField))
+                if (propertyMap.DestinationProperty != null && !string.IsNullOrEmpty(propertyMap.SourceField))
                 {
                     message = $"{message}{newLine}{newLine}Property:";
-                    message += $"{newLine}{PropertyMap?.SourceField} -> {PropertyMap?.DestinationProperty.Name}";
+                    message += $"{newLine}{propertyMap.SourceField} -> {propertyMap.DestinationProperty.Name}";
                 }
 
                 return message;
