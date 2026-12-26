@@ -45,16 +45,8 @@ namespace Qwiq.Linq
 
             query.UnderlyingQueryType = query.UnderlyingQueryType ?? TypeSystem.GetElementType(expression.Type);
 
-            if (!query.Projections.Any())
-            {
-                query.Select = new SelectFragment(FieldMapper.GetFieldNames(query.UnderlyingQueryType).ToList());
-            }
-            else
-            {
-                // TODO: Enumerate the projections and build the list of fields
-                query.Select = new SelectFragment(FieldMapper.GetFieldNames(query.UnderlyingQueryType).ToList());
-            }
-
+            // TODO: When the query has projections, enumerate them and build the list of fields
+            query.Select = new SelectFragment(FieldMapper.GetFieldNames(query.UnderlyingQueryType).ToList());
 
             var workItemTypeRestriction = FieldMapper.GetWorkItemType(query.UnderlyingQueryType).ToList();
             if (workItemTypeRestriction.Count != 0)

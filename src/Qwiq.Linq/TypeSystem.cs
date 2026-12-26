@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Qwiq.Linq
 {
@@ -33,27 +34,16 @@ namespace Qwiq.Linq
 
             if (type.IsGenericType)
             {
-                foreach (var arg in type.GetGenericArguments())
-                {
-                    var iEnumerable = typeof(IEnumerable<>).MakeGenericType(arg);
-
-                    if (iEnumerable.IsAssignableFrom(type))
-                    {
-                        return iEnumerable;
-                    }
-                }
+                var iEnumerable = type.GetGenericArguments()
+                                      .Select(arg => typeof(IEnumerable<>).MakeGenericType(arg))
+                                      .FirstOrDefault(candidate => candidate.IsAssignableFrom(type));
+                if (iEnumerable != null) { return iEnumerable; }
             }
 
-            var ifaces = type.GetInterfaces();
-
-            if (ifaces.Length > 0)
-            {
-                foreach (var iface in ifaces)
-                {
-                    var iEnumerable = FindIEnumerable(iface);
-                    if (iEnumerable != null) { return iEnumerable; }
-                }
-            }
+            var fromInterface = type.GetInterfaces()
+                                    .Select(FindIEnumerable)
+                                    .FirstOrDefault(candidate => candidate != null);
+            if (fromInterface != null) { return fromInterface; }
 
             if (type.BaseType != null && type.BaseType != typeof(object))
             {

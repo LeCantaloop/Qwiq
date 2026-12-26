@@ -53,11 +53,8 @@ namespace Qwiq.Linq
 
             if (isCollection)
             {
-                var itemType = isCollection
-                               // TResult is an IEnumerable`1 collection.
-                               ? typeof(TResult).GetGenericArguments().Single()
-                               // TResult is not an IEnumerable`1 collection, but a single item.
-                               : typeof(TResult);
+                // TResult is an IEnumerable`1 collection.
+                var itemType = typeof(TResult).GetGenericArguments().Single();
                 var result = ExecuteCore(expression, itemType);
                 var list = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(itemType))!;
 

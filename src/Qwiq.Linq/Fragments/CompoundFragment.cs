@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 
 namespace Qwiq.Linq.Fragments
 {
@@ -15,14 +16,14 @@ namespace Qwiq.Linq.Fragments
 
         public string Get(Type? queryType)
         {
-            string retVal = string.Empty;
+            var retVal = new StringBuilder();
             while (Fragments.Count > 0)
             {
                 var current = Fragments.Dequeue();
-                retVal += current.Get(queryType);
+                retVal.Append(current.Get(queryType));
             }
 
-            return retVal;
+            return retVal.ToString();
         }
 
         public bool IsValid()
