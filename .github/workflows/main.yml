@@ -97,7 +97,7 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         shell: pwsh
         # Run tests on Linux with net10.0, the only modern .NET target.
-        # Exclude IntegrationTests (net472-only, would require Mono).
+        # Exclude IntegrationTests (requires an Azure DevOps server and credentials).
         # Exclude Package.Tests (requires .nupkg files which are only built on Windows).
         # Benchmark tests are excluded by TEST_FILTER (TestCategory!=Benchmark).
         # Test multi-targeted projects by explicitly specifying each --framework.

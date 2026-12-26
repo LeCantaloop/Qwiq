@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- SOAP-based Identity Service requires .NET Framework -->
-    <TargetFramework>net472</TargetFramework>
+    <!-- The TFS SOAP client needs .NET Framework. The net10.0 build has the same public API and uses the REST client. -->
+    <TargetFrameworks>net472;net10.0</TargetFrameworks>
     <RootNamespace>Qwiq.Identity.Soap</RootNamespace>
     <AssemblyName>Qwiq.Identity.Soap</AssemblyName>
     <Description>QWIQ Identity SOAP - SOAP-based Identity management for TFS</Description>
@@ -29,8 +29,17 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.VisualStudio.Services.Client" />
-    <PackageReference Include="Microsoft.TeamFoundationServer.ExtendedClient" />
     <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="Microsoft.TeamFoundationServer.ExtendedClient" />
+    <Compile Remove="Net10\**" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' != 'net472'">
+    <Compile Remove="*.cs" />
+    <ProjectReference Include="..\Qwiq.Identity.Rest\Qwiq.Identity.Rest.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -42,9 +51,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Qwiq.Core\Qwiq.Core.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\Qwiq.Identity\Qwiq.Identity.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\Qwiq.Core.Soap\Qwiq.Client.Soap.csproj" />
+    <ProjectReference Include="..\Qwiq.Core\Qwiq.Core.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\Qwiq.Identity\Qwiq.Identity.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\Qwiq.Core.Soap\Qwiq.Client.Soap.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">

@@ -1,83 +1,60 @@
 # Qwiq.Identity.Soap
 
-⚠️ Windows Only | Legacy SOAP Client
-
-SOAP-specific identity management services for Team Foundation Server (TFS) and legacy Azure DevOps Server instances.
+Identity services for [Qwiq.Client.Soap](https://www.nuget.org/packages/Qwiq.Client.Soap/).
 
 ## Overview
 
-This package extends [Qwiq.Identity](https://www.nuget.org/packages/Qwiq.Identity/) with SOAP client implementations for identity resolution and team membership queries. Use this package when working with on-premises TFS servers that require SOAP API access.
+This package gives you the `IIdentityManagementService` of [Qwiq.Identity](https://www.nuget.org/packages/Qwiq.Identity/). It has the same public API on both target frameworks. The protocol is different.
 
-**Note:** This package only supports Windows and the `net472` target framework due to dependencies on the legacy TFS Client Object Model.
+| Target framework | Protocol | Platform |
+| --- | --- | --- |
+| `net472` | SOAP, through the Microsoft TFS client | Windows |
+| `net10.0` | REST, through [Qwiq.Identity.Rest](https://www.nuget.org/packages/Qwiq.Identity.Rest/) | Windows, Linux, macOS |
 
-## When to Use
-
-- ✅ Legacy TFS 2015-2018 on-premises servers
-- ✅ Azure DevOps Server instances requiring SOAP authentication
-- ✅ Windows-only environments
-- ❌ Azure DevOps Services (use [Qwiq.Identity](https://www.nuget.org/packages/Qwiq.Identity/) with REST client instead)
+**A server without the REST API works only with the `net472` build.**
 
 ## Installation
 
-```powershell
+```bash
 dotnet add package Qwiq.Identity.Soap
 ```
-
-**Target Frameworks:** net472
 
 ## Quick Start
 
 ```csharp
 using Qwiq;
+using Qwiq.Credentials;
 using Qwiq.Identity;
+using Qwiq.Identity.Soap;
 
-// Create SOAP work item store with identity services
-var options = new AuthenticationOptions(
-    new Uri("https://tfs.company.com/tfs/DefaultCollection"),
-    AuthenticationTypes.Windows,
-    credentialsFactory
-);
+var options = new AuthenticationOptions(new Uri("https://tfs.company.com/tfs/DefaultCollection"), AuthenticationTypes.Windows);
+using var store = Qwiq.Client.Soap.WorkItemStoreFactory.Default.Create(options);
 
-var store = Qwiq.Client.Soap.WorkItemStoreFactory.Default.Create(options);
-var identityService = store.GetService<IIdentityManagementService>();
-
-// Resolve identity
-var identity = identityService.ReadIdentity(IdentitySearchFactor.Alias, "username");
-Console.WriteLine($"Display Name: {identity.DisplayName}");
+var identities = store.GetIdentityManagementService();
+var user = identities.ReadIdentity(IdentitySearchFactor.Alias, "username");
+Console.WriteLine(user?.DisplayName ?? "Not found");
 ```
 
-## Features
+## Migrate to REST
 
-- SOAP-based identity resolution
-- Team membership queries via SOAP
-- Windows authentication support
-- Compatible with legacy TFS servers
-
-## Migration to REST
-
-For Azure DevOps Services or modern Azure DevOps Server, migrate to the REST client:
+Use the REST packages for the store and the identity service.
 
 ```csharp
-// OLD: SOAP client
-var store = Qwiq.Client.Soap.WorkItemStoreFactory.Default.Create(options);
+using Qwiq.Identity.Rest;
 
-// NEW: REST client (cross-platform, modern)
-var store = Qwiq.Client.Rest.WorkItemStoreFactory.Default.Create(options);
-
-// Identity service API remains the same
-var identityService = store.GetService<IIdentityManagementService>();
+using var store = Qwiq.Client.Rest.WorkItemStoreFactory.Default.Create(options);
+var identities = store.GetIdentityManagementService();
 ```
 
 ## Related Packages
 
-- **[Qwiq.Identity](https://www.nuget.org/packages/Qwiq.Identity/)** - Core identity services interfaces
-- **[Qwiq.Client.Soap](https://www.nuget.org/packages/Qwiq.Client.Soap/)** - SOAP work item client
-- **[Qwiq.Client.Rest](https://www.nuget.org/packages/Qwiq.Client.Rest/)** - Modern REST client (recommended)
+- **[Qwiq.Identity](https://www.nuget.org/packages/Qwiq.Identity/)**: Identity interfaces and converters
+- **[Qwiq.Identity.Rest](https://www.nuget.org/packages/Qwiq.Identity.Rest/)**: Identity services for the REST client
+- **[Qwiq.Client.Soap](https://www.nuget.org/packages/Qwiq.Client.Soap/)**: SOAP work item client
 
 ## Documentation
 
 - [Repository](https://github.com/LeCantaloop/Qwiq)
-- [Identity Services Documentation](https://github.com/LeCantaloop/Qwiq/blob/develop/docs/package-readme/Qwiq.Identity.md)
 
 ## License
 

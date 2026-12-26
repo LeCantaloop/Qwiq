@@ -1,12 +1,18 @@
 using System;
 
+using Microsoft.TeamFoundation.Core.WebApi;
+using Microsoft.TeamFoundation.WorkItemTracking.WebApi;
+
 using Microsoft.VisualStudio.Services.Common;
 using Microsoft.VisualStudio.Services.WebApi;
+
+using Qwiq.Exceptions;
 
 namespace Qwiq.Client.Rest
 {
     internal class VssConnectionAdapter : IInternalTeamProjectCollection
     {
+        private readonly Lazy<ICommonStructureService> _commonStructureService;
         private readonly VssConnection _connection;
 
         internal VssConnectionAdapter(VssConnection connection)
@@ -17,6 +23,9 @@ namespace Qwiq.Client.Rest
             HasAuthenticated = connection.HasAuthenticated;
             Uri = connection.Uri;
             TimeZone = TimeZone.CurrentTimeZone;
+            _commonStructureService = new Lazy<ICommonStructureService>(
+                () => ExceptionHandlingDynamicProxyFactory.Create<ICommonStructureService>(
+                    new CommonStructureService(GetClient<ProjectHttpClient>, GetClient<WorkItemTrackingHttpClient>)));
         }
 
         public VssCredentials AuthorizedCredentials { get; }
@@ -28,7 +37,7 @@ namespace Qwiq.Client.Rest
         /// </summary>
         /// <exception cref="NotSupportedException">REST API does not support CommonStructureService.</exception>
         public ICommonStructureService CommonStructureService =>
-            throw new NotSupportedException("CommonStructureService is not available via the REST API. Use SOAP client for this functionality.");
+            _commonStructureService.Value;
 
         public bool HasAuthenticated { get; }
 

@@ -80,7 +80,8 @@ namespace Qwiq
         /// <summary>
         /// Test user display name
         /// </summary>
-        public const string TestUserDisplayName = "Richard Murillo";
+        /// <remarks>The account shows its email address as the display name. SOAP and REST found no identity for the earlier name on 2026-12-25.</remarks>
+        public const string TestUserDisplayName = TestUserUpn;
 
         #endregion
 

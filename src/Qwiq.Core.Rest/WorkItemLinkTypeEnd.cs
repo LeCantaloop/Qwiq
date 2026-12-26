@@ -8,16 +8,12 @@ namespace Qwiq.Client.Rest
 {
     internal class WorkItemLinkTypeEnd : Qwiq.WorkItemLinkTypeEnd, IIdentifiable<int?>
     {
-        internal WorkItemLinkTypeEnd(WorkItemRelationType item)
-            : base(item.ReferenceName)
+        internal WorkItemLinkTypeEnd(string immutableName, string name)
+            : base(immutableName)
         {
-            Contract.Requires(item != null);
-
-            ArgumentNullException.ThrowIfNull(item);
-            Name = string.Intern(item.Name);
+            Name = string.Intern(name);
         }
 
-        /// <inheritdoc />
         public int? Id { get; internal set; }
     }
 }

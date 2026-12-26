@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Integration tests require TFS Extended Client - .NET Framework only -->
-    <TargetFramework>net472</TargetFramework>
+    <!-- net472 compares the TFS SOAP client with the REST client. On net10.0 both packages use the REST client. -->
+    <TargetFrameworks>net472;net10.0</TargetFrameworks>
     <RootNamespace>Qwiq.IntegrationTests</RootNamespace>
     <AssemblyName>Qwiq.IntegrationTests</AssemblyName>
     <IsPackable>false</IsPackable>
@@ -16,24 +16,32 @@
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Shouldly" />
     <PackageReference Include="Microsoft.VisualStudio.Services.Client" />
-    <PackageReference Include="Microsoft.TeamFoundationServer.ExtendedClient" />
     <PackageReference Include="JetBrains.DotMemoryUnit" />
     <PackageReference Include="Moq" />
     <PackageReference Include="Moq.Analyzers" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="Microsoft.TeamFoundationServer.ExtendedClient" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' != 'net472'">
+    <!-- These tests mock the types of the TFS SOAP client -->
+    <Compile Remove="Soap\**" />
+  </ItemGroup>
+
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Qwiq.Core\Qwiq.Core.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\..\src\Qwiq.Core.Rest\Qwiq.Client.Rest.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\..\src\Qwiq.Core.Soap\Qwiq.Client.Soap.csproj" />
-    <ProjectReference Include="..\..\src\Qwiq.Identity\Qwiq.Identity.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\..\src\Qwiq.Identity.Soap\Qwiq.Identity.Soap.csproj" />
-    <ProjectReference Include="..\..\src\Qwiq.Linq\Qwiq.Linq.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\..\src\Qwiq.Linq.Identity\Qwiq.Linq.Identity.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\..\src\Qwiq.Mapper\Qwiq.Mapper.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\..\src\Qwiq.Mapper.Identity\Qwiq.Mapper.Identity.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\Qwiq.Mocks\Qwiq.Mocks.csproj" SetTargetFramework="TargetFramework=net472" />
-    <ProjectReference Include="..\Qwiq.Tests.Common\Qwiq.Tests.Common.csproj" SetTargetFramework="TargetFramework=net472" />
+    <ProjectReference Include="..\..\src\Qwiq.Core\Qwiq.Core.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\..\src\Qwiq.Core.Rest\Qwiq.Client.Rest.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\..\src\Qwiq.Core.Soap\Qwiq.Client.Soap.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\..\src\Qwiq.Identity\Qwiq.Identity.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\..\src\Qwiq.Identity.Soap\Qwiq.Identity.Soap.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\..\src\Qwiq.Linq\Qwiq.Linq.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\..\src\Qwiq.Linq.Identity\Qwiq.Linq.Identity.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\..\src\Qwiq.Mapper\Qwiq.Mapper.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\..\src\Qwiq.Mapper.Identity\Qwiq.Mapper.Identity.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\Qwiq.Mocks\Qwiq.Mocks.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
+    <ProjectReference Include="..\Qwiq.Tests.Common\Qwiq.Tests.Common.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
   </ItemGroup>
 
   <!-- InternalsVisibleTo for testing -->

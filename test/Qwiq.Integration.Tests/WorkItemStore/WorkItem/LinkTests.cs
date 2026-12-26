@@ -20,7 +20,6 @@ namespace Qwiq.WorkItemStore.WorkItem
         [TestCategory("localOnly")]
         [TestCategory("REST")]
         [TestCategory("SOAP")]
-        [ExpectedException(typeof(NotSupportedException))]
         public void AttachedFileCount_is_equal()
         {
             AssertWorkItemExpandConfiguration();
@@ -140,7 +139,6 @@ namespace Qwiq.WorkItemStore.WorkItem
         [TestMethod]
         [TestCategory("localOnly")]
         [TestCategory("REST")]
-        [ExpectedException(typeof(NotSupportedException))]
         public void REST_WorkItem_has_Attached_files()
         {
             AssertWorkItemExpandConfiguration();

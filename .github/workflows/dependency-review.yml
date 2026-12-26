@@ -40,6 +40,9 @@ jobs:
               raise ValueError("Invalid license table")
           # Existing SOAP exception from PR #158 is separate from issue #273.
           names.add("Microsoft.TeamFoundationServer.ExtendedClient")
+          # This repository builds Qwiq.Client.Rest under its own MIT license (Directory.Build.props).
+          # GitHub reads the name from a package snapshot in test/ and finds no license for it.
+          names.add("Qwiq.Client.Rest")
           print("packages=" + ",".join("pkg:nuget/" + name for name in sorted(names)))
           PY
 

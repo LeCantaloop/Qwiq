@@ -11,16 +11,23 @@ namespace Qwiq.Client.Rest
 {
     internal class WorkItemStore : IWorkItemStore
     {
+
         private static readonly Regex ImmutableLinkTypeNameRegex =
                 new Regex("(?<LinkTypeReferenceName>.*)-(?<Direction>.*)", RegexOptions.Singleline | RegexOptions.Compiled);
 
+        private readonly Lazy<IReadOnlyDictionary<string, WorkItemField>> _fields;
+
         private readonly Lazy<IQueryFactory> _queryFactory;
+
+        private readonly Lazy<IRegisteredLinkTypeCollection> _registeredLinkTypes;
 
         private readonly Lazy<IInternalTeamProjectCollection> _tfs;
 
         private IFieldDefinitionCollection? _fieldDefinitions;
 
         private IWorkItemLinkTypeCollection? _linkTypes;
+
+        private readonly HashSet<string> _oneToManyLinkTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         private IProjectCollection? _projects;
 
@@ -32,7 +39,8 @@ namespace Qwiq.Client.Rest
         internal WorkItemStore(
             Func<IInternalTeamProjectCollection> tpcFactory,
             Func<WorkItemTrackingHttpClient> wisFactory,
-            Func<WorkItemStore, IQueryFactory> queryFactory)
+            Func<WorkItemStore, IQueryFactory> queryFactory,
+            Qwiq.WorkItemStoreConfiguration? configuration = null)
         {
             ArgumentNullException.ThrowIfNull(tpcFactory);
             ArgumentNullException.ThrowIfNull(wisFactory);
@@ -40,7 +48,9 @@ namespace Qwiq.Client.Rest
             _tfs = new Lazy<IInternalTeamProjectCollection>(tpcFactory);
             NativeWorkItemStore = new Lazy<WorkItemTrackingHttpClient>(wisFactory);
             _queryFactory = new Lazy<IQueryFactory>(() => queryFactory(this));
-            Configuration = new WorkItemStoreConfiguration();
+            Configuration = configuration ?? new WorkItemStoreConfiguration();
+            _fields = new Lazy<IReadOnlyDictionary<string, WorkItemField>>(ReadFields);
+            _registeredLinkTypes = new Lazy<IRegisteredLinkTypeCollection>(ReadRegisteredLinkTypes);
         }
 
         public VssCredentials AuthorizedCredentials => TeamProjectCollection.AuthorizedCredentials;
@@ -48,16 +58,14 @@ namespace Qwiq.Client.Rest
         public ITeamFoundationIdentity AuthorizedIdentity => TeamProjectCollection.AuthorizedIdentity;
 
         /// <inheritdoc />
-        Qwiq.WorkItemStoreConfiguration IWorkItemStore.Configuration => Configuration;
-
-        public WorkItemStoreConfiguration Configuration { get; }
+        public Qwiq.WorkItemStoreConfiguration Configuration { get; }
 
         public IFieldDefinitionCollection FieldDefinitions => _fieldDefinitions
                                                               ?? (_fieldDefinitions = new FieldDefinitionCollection(this));
 
         public IProjectCollection Projects => _projects ?? (_projects = ProjectCollectionFactory());
 
-        public IRegisteredLinkTypeCollection? RegisteredLinkTypes { get; }
+        public IRegisteredLinkTypeCollection? RegisteredLinkTypes => _registeredLinkTypes.Value;
 
         public ITeamProjectCollection TeamProjectCollection => _tfs.Value;
 
@@ -66,6 +74,9 @@ namespace Qwiq.Client.Rest
         public IWorkItemLinkTypeCollection WorkItemLinkTypes => _linkTypes ?? (_linkTypes = WorkItemLinkTypeCollectionFactory());
 
         internal Lazy<WorkItemTrackingHttpClient>? NativeWorkItemStore { get; private set; }
+
+        /// <summary>Gets the fields of the collection by reference name, with the type of each field.</summary>
+        internal IReadOnlyDictionary<string, WorkItemField> Fields => _fields.Value;
 
         public void Dispose()
         {
@@ -103,11 +114,75 @@ namespace Qwiq.Client.Rest
             return query.RunLinkQuery();
         }
 
-        private static WorkItemLinkTypeCollection GetLinks(WorkItemTrackingHttpClient workItemStore)
+        /// <summary>Creates a work item that is not saved. The server gives the default values of the type.</summary>
+        internal WorkItem CreateWorkItem(IWorkItemType type, string projectName)
+        {
+            var item = NativeWorkItemStore!.Value.GetWorkItemTemplateAsync(projectName, type.Name).GetAwaiter().GetResult();
+            item.Id = null;
+            item.Rev = null;
+            item.Url = null;
+            item.Fields[CoreFieldRefNames.TeamProject] = projectName;
+            item.Fields[CoreFieldRefNames.WorkItemType] = type.Name;
+
+            var emptyDates = item.Fields.Where(f => RelationTypes.IsEmptyDate(f.Value)).Select(f => f.Key).ToList();
+            foreach (var name in emptyDates) item.Fields.Remove(name);
+
+            return new WorkItem(item, type, name => WorkItemLinkTypes[name], this);
+        }
+
+        internal virtual IHyperlink CreateHyperlink(string location, string? comment) => new Hyperlink(location, comment);
+
+        internal virtual IWorkItemLinkInfo CreateLinkInfo(int sourceId, int targetId, Lazy<IWorkItemLinkTypeEnd?> linkTypeEnd)
+        {
+            return new WorkItemLinkInfo(sourceId, targetId, linkTypeEnd);
+        }
+
+        internal virtual IWorkItemTypeCollection CreateWorkItemTypeCollection(List<IWorkItemType> types) => new WorkItemTypeCollection(types);
+
+        /// <summary>Returns a value that indicates if a work item can be the target of only one link of this type, as with a parent.</summary>
+        internal bool IsOneToMany(string linkTypeReferenceName)
+        {
+            // Read the link types first. That fills the set.
+            _ = WorkItemLinkTypes;
+            return _oneToManyLinkTypes.Contains(linkTypeReferenceName);
+        }
+
+        protected virtual Qwiq.WorkItemLinkType CreateLinkType(string referenceName) => new Qwiq.WorkItemLinkType(referenceName);
+
+        /// <param name="immutableName">The reference name of the link type end.</param>
+        /// <param name="name">The friendly name of the link type end.</param>
+        /// <param name="id">The ID that the SOAP client uses, or <see langword="null"/> when it is not known.</param>
+        protected virtual Qwiq.WorkItemLinkTypeEnd CreateLinkTypeEnd(string immutableName, string name, int? id)
+        {
+            return new WorkItemLinkTypeEnd(immutableName, name) { Id = id };
+        }
+
+        /// <summary>
+        /// Gets the ID that the SOAP client uses for a link type end. The REST API does not return IDs,
+        /// so only the link types with a fixed ID have one.
+        /// </summary>
+        private static int? GetCoreLinkTypeId(string linkTypeReferenceName, bool isForwardLink)
+        {
+            // The constants in CoreLinkTypes describe the link from the other side, so the sign is reversed
+            if (CoreLinkTypeReferenceNames.Hierarchy.Equals(linkTypeReferenceName, StringComparison.OrdinalIgnoreCase))
+            {
+                return -(isForwardLink ? CoreLinkTypes.Child : CoreLinkTypes.Parent);
+            }
+
+            if (CoreLinkTypeReferenceNames.Dependency.Equals(linkTypeReferenceName, StringComparison.OrdinalIgnoreCase))
+            {
+                return -(isForwardLink ? CoreLinkTypes.Successor : CoreLinkTypes.Predecessor);
+            }
+
+            if (CoreLinkTypeReferenceNames.Related.Equals(linkTypeReferenceName, StringComparison.OrdinalIgnoreCase)) return CoreLinkTypes.Related;
+
+            return null;
+        }
+
+        private WorkItemLinkTypeCollection GetLinks(WorkItemTrackingHttpClient workItemStore)
         {
             var types = workItemStore.GetRelationTypesAsync().GetAwaiter().GetResult();
-            var d = new Dictionary<string, IList<WorkItemRelationType>>(StringComparer.OrdinalIgnoreCase);
-            var d2 = new Dictionary<string, WorkItemLinkType>(StringComparer.OrdinalIgnoreCase);
+            var endsByType = new Dictionary<string, List<WorkItemRelationType>>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var type in types.Where(p => (string)p.Attributes["usage"] == "workItemLink"))
             {
@@ -115,71 +190,74 @@ namespace Qwiq.Client.Rest
                 var linkRef = m.Groups["LinkTypeReferenceName"].Value;
 
                 if (string.IsNullOrWhiteSpace(linkRef)) linkRef = type.ReferenceName;
-
-                if (!d.ContainsKey(linkRef)) d[linkRef] = new List<WorkItemRelationType>();
-                d[linkRef].Add(type);
-
-                if (!d2.ContainsKey(linkRef)) d2[linkRef] = new WorkItemLinkType(linkRef);
+                if (!endsByType.TryGetValue(linkRef, out var typeEnds)) endsByType[linkRef] = typeEnds = new List<WorkItemRelationType>();
+                typeEnds.Add(type);
             }
 
-            foreach (var kvp in d2)
+            var linkTypes = new List<IWorkItemLinkType>(endsByType.Count);
+            foreach (var kvp in endsByType)
             {
-                var type = kvp.Value;
-                var ends = d[kvp.Key];
+                var ends = kvp.Value;
+                var type = CreateLinkType(kvp.Key);
+                type.IsDirectional = ends.TrueForAll(p => (bool)p.Attributes["directional"]);
+                type.IsActive = ends.TrueForAll(p => (bool)p.Attributes["enabled"]);
 
-                type.IsDirectional = ends.All(p => (bool)p.Attributes["directional"]);
-                type.IsActive = ends.All(p => (bool)p.Attributes["enabled"]);
-
-                var forwardEnd = ends.Count == 1 && !type.IsDirectional
-                                     ? ends[0]
-                                     : ends.SingleOrDefault(p => p.ReferenceName.EndsWith("Forward", StringComparison.Ordinal));
-
-                if (forwardEnd == null)
+                if (ends.TrueForAll(p => p.Attributes.TryGetValue("topology", out var topology) && "tree".Equals(topology as string, StringComparison.OrdinalIgnoreCase)))
                 {
-                    throw new InvalidOperationException($"Could not find forward link type end for '{kvp.Key}'.");
+                    _oneToManyLinkTypes.Add(kvp.Key);
                 }
-                if (!forwardEnd.ReferenceName.EndsWith("Forward", StringComparison.Ordinal)) forwardEnd.ReferenceName += "-Forward";
 
-                type.SetForwardEnd(new WorkItemLinkTypeEnd(forwardEnd) { IsForwardLink = true, LinkType = type });
-                type.SetReverseEnd(
-                                   type.IsDirectional
-                                       ? new WorkItemLinkTypeEnd(
-                                                                 ends.SingleOrDefault(p => p.ReferenceName.EndsWith("Reverse", StringComparison.Ordinal))
-                                                                 ?? throw new InvalidOperationException($"Could not find reverse link type end for '{kvp.Key}'."))
-                                       {
-                                           LinkType
-                                                         = type
-                                       }
-                                       : type.ForwardEnd);
+                var forwardEnd = (ends.Count == 1 && !type.IsDirectional
+                                      ? ends[0]
+                                      : ends.SingleOrDefault(p => p.ReferenceName.EndsWith("Forward", StringComparison.Ordinal)))
+                                 ?? throw new InvalidOperationException($"Could not find forward link type end for '{kvp.Key}'.");
 
-                // The REST API does not return the ID of the link type. For well-known system links, we can populate the ID value
-                if (CoreLinkTypeReferenceNames.All.Contains(type.ReferenceName, StringComparer.OrdinalIgnoreCase))
+                // The REST API gives a link type without a direction one name with no suffix. The SOAP client shows "-Forward".
+                var forwardName = forwardEnd.ReferenceName.EndsWith("Forward", StringComparison.Ordinal)
+                                      ? forwardEnd.ReferenceName
+                                      : forwardEnd.ReferenceName + "-Forward";
+                type.SetForwardEnd(CreateEnd(type, forwardName, forwardEnd.Name, isForwardLink: true));
+
+                if (!type.IsDirectional) type.SetReverseEnd(type.ForwardEnd);
+                else
                 {
-                    int forwardId = 0,
-                        reverseId = 0;
-
-                    if (CoreLinkTypeReferenceNames.Hierarchy.Equals(type.ReferenceName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        // The forward should be Child, but the ID used in CoreLinkTypes is -2, should be 2
-                        forwardId = CoreLinkTypes.Child;
-                        reverseId = CoreLinkTypes.Parent;
-                    }
-                    else if (CoreLinkTypeReferenceNames.Related.Equals(type.ReferenceName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        forwardId = reverseId = CoreLinkTypes.Related;
-                    }
-                    else if (CoreLinkTypeReferenceNames.Dependency.Equals(type.ReferenceName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        forwardId = CoreLinkTypes.Successor;
-                        reverseId = CoreLinkTypes.Predecessor;
-                    }
-
-                    ((WorkItemLinkTypeEnd)type.ForwardEnd).Id = -forwardId;
-                    ((WorkItemLinkTypeEnd)type.ReverseEnd).Id = -reverseId;
+                    var reverseEnd = ends.SingleOrDefault(p => p.ReferenceName.EndsWith("Reverse", StringComparison.Ordinal))
+                                     ?? throw new InvalidOperationException($"Could not find reverse link type end for '{kvp.Key}'.");
+                    type.SetReverseEnd(CreateEnd(type, reverseEnd.ReferenceName, reverseEnd.Name, isForwardLink: false));
                 }
+
+                linkTypes.Add(type);
             }
 
-            return new WorkItemLinkTypeCollection(d2.Values.OfType<IWorkItemLinkType>().ToList());
+            return new WorkItemLinkTypeCollection(linkTypes);
+
+            Qwiq.WorkItemLinkTypeEnd CreateEnd(Qwiq.WorkItemLinkType type, string immutableName, string name, bool isForwardLink)
+            {
+                var end = CreateLinkTypeEnd(immutableName, name, GetCoreLinkTypeId(type.ReferenceName, isForwardLink));
+                end.IsForwardLink = isForwardLink;
+                end.LinkType = type;
+                return end;
+            }
+        }
+
+        private Dictionary<string, WorkItemField> ReadFields()
+        {
+            return NativeWorkItemStore!.Value
+                                       .GetFieldsAsync()
+                                       .GetAwaiter()
+                                       .GetResult()
+                                       .ToDictionary(field => field.ReferenceName, StringComparer.OrdinalIgnoreCase);
+        }
+
+        private RegisteredLinkTypeCollection ReadRegisteredLinkTypes()
+        {
+            var names = NativeWorkItemStore!.Value
+                                            .GetWorkArtifactLinkTypesAsync()
+                                            .GetAwaiter()
+                                            .GetResult()
+                                            .Select(link => link.LinkType)
+                                            .Distinct(StringComparer.OrdinalIgnoreCase);
+            return new RegisteredLinkTypeCollection(names.Select(name => (IRegisteredLinkType)new RegisteredLinkType(name)).ToList());
         }
 
         private void Dispose(bool disposing)
@@ -206,29 +284,28 @@ namespace Qwiq.Client.Rest
             // Otherwise, with a default of 50, we would need to make multiple trips to load all the data
             var pageSize = Math.Max(defaultNumberOfTeamProjects, Configuration.PageSize);
 
-            using (var projectHttpClient = _tfs.Value.GetClient<ProjectHttpClient>())
+            // The connection shares this client, so do not dispose it here
+            var projectHttpClient = _tfs.Value.GetClient<ProjectHttpClient>();
+            var projects = new List<TeamProjectReference>(pageSize);
+
+            var projectReferences = projectHttpClient.GetProjects(defaultStateFilter, pageSize).GetAwaiter().GetResult();
+            projects.AddRange(projectReferences);
+            while (projectHttpClient.LastResponseContext.Headers.Contains(continuationHeader))
             {
-                var projects = new List<TeamProjectReference>(pageSize);
-
-                var projectReferences = projectHttpClient.GetProjects(defaultStateFilter, pageSize).GetAwaiter().GetResult();
+                projectReferences = projectHttpClient.GetProjects(defaultStateFilter, pageSize, projects.Count).GetAwaiter().GetResult();
                 projects.AddRange(projectReferences);
-                while (projectHttpClient.LastResponseContext.Headers.Contains(continuationHeader))
-                {
-                    projectReferences = projectHttpClient.GetProjects(defaultStateFilter, pageSize, projects.Count).GetAwaiter().GetResult();
-                    projects.AddRange(projectReferences);
-                }
-
-                var projects2 = new List<IProject>(projects.Count + 1);
-
-                for (var i = 0; i < projects.Count; i++)
-                {
-                    var project = projects[i];
-                    var p = new Project(project, this);
-                    projects2.Add(p);
-                }
-
-                return new ProjectCollection(projects2);
             }
+
+            var projects2 = new List<IProject>(projects.Count + 1);
+
+            for (var i = 0; i < projects.Count; i++)
+            {
+                var project = projects[i];
+                var p = new Project(project, this);
+                projects2.Add(p);
+            }
+
+            return new ProjectCollection(projects2);
         }
 
         private WorkItemLinkTypeCollection WorkItemLinkTypeCollectionFactory()

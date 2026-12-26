@@ -27,9 +27,10 @@ dotnet add package Qwiq.Identity
 
 ```csharp
 using Qwiq.Identity;
+using Qwiq.Identity.Rest; // From the Qwiq.Identity.Rest package
 
-var store = /* create your work item store */;
-var identityService = store.GetService<IIdentityManagementService>();
+var store = /* create your work item store with Qwiq.Client.Rest */;
+var identityService = store.GetIdentityManagementService();
 ```
 
 ### Read Identities
@@ -136,7 +137,7 @@ Combine with Qwiq.Mapper for automatic identity field resolution:
 using Qwiq.Mapper;
 using Qwiq.Mapper.Identity;
 
-var identityService = store.GetService<IIdentityManagementService>();
+var identityService = store.GetIdentityManagementService();
 var strategy = new BulkIdentityAwareAttributeMapperStrategy(identityService);
 var mapper = new WorkItemMapper(strategy);
 
@@ -242,7 +243,8 @@ bool IsTeamMember(string userDisplayName, string teamName)
 
 - **Qwiq.Core**: Core interfaces (required)
 - **Qwiq.Client.Rest**: REST client implementation
-- **Qwiq.Identity.Soap**: SOAP-specific identity services
+- **Qwiq.Identity.Rest**: Identity services for Qwiq.Client.Rest
+- **Qwiq.Identity.Soap**: Identity services for Qwiq.Client.Soap
 - **Qwiq.Mapper.Identity**: Identity-aware mapping
 
 ## Documentation

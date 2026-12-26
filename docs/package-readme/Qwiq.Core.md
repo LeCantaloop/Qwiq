@@ -52,7 +52,7 @@ foreach (var workItem in workItems)
 Qwiq.Core is an abstraction layer. You need to install one of the client implementation packages:
 
 - **Qwiq.Client.Rest**: Modern HTTP/JSON client for Azure DevOps Services and Server
-- **Qwiq.Client.Soap**: Legacy SOAP/XML client for Team Foundation Server (Windows only)
+- **Qwiq.Client.Soap**: Legacy SOAP/XML client for Team Foundation Server on `net472`. On `net10.0` it uses the REST API.
 
 Both clients implement the same `IWorkItemStore` interface, allowing you to switch between them without changing your application code.
 

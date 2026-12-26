@@ -2,6 +2,9 @@
 |-- Qwiq.Identity.Soap.nuspec
 |-- README.md
 |-- lib
+|   |-- net10.0
+|   |   |-- Qwiq.Identity.Soap.dll
+|   |   |-- Qwiq.Identity.Soap.xml
 |   |-- net472
 |   |   |-- Qwiq.Identity.Soap.dll
 |   |   |-- Qwiq.Identity.Soap.xml

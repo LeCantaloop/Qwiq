@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
@@ -87,6 +88,12 @@ namespace Qwiq.WireMock
                 var body = mapping.Response?.Body;
                 if (!string.IsNullOrEmpty(body))
                 {
+                    // The connection data tells the client which host has each service. A test must not call the captured hosts.
+                    if (urlPathPattern?.Contains("connectionData", StringComparison.Ordinal) == true)
+                    {
+                        body = Regex.Replace(body!, @"https://[\w.-]+(:\d+)?", server.Url!);
+                    }
+
                     response = response.WithBody(body!);
                 }
 

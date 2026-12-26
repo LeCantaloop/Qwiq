@@ -22,9 +22,13 @@ namespace Qwiq.Client.Rest
 
         private readonly Wiql _query;
 
-        private readonly bool _timePrecision;
+        private readonly bool _dayPrecision;
         private readonly WorkItemStore _workItemStore;
+        private WorkItemExpand _expand;
+
         private HashSet<int>? _ids;
+
+        private string[]? _requestedFields;
 
         internal Query(IEnumerable<int> ids, Wiql query, WorkItemStore workItemStore)
             : this(query, false, workItemStore)
@@ -35,13 +39,13 @@ namespace Qwiq.Client.Rest
             _ids = new HashSet<int>(ids);
         }
 
-        internal Query(Wiql query, bool timePrecision, WorkItemStore workItemStore)
+        internal Query(Wiql query, bool dayPrecision, WorkItemStore workItemStore)
 
         {
             Contract.Requires(workItemStore != null);
 
             _workItemStore = workItemStore ?? throw new ArgumentNullException(nameof(workItemStore));
-            _timePrecision = timePrecision;
+            _dayPrecision = dayPrecision;
             _query = query;
             _asOf = ExtractAsOf(query.Query);
         }
@@ -83,11 +87,13 @@ namespace Qwiq.Client.Rest
 
         private WorkItem CreateItemEager(Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models.WorkItem workItem)
         {
-            return new WorkItem(
-                                workItem,
-                                LookUpWorkItemType(workItem),
-                                // REVIEW: Delegate allocation from method group
-                                LinkFunc);
+            return SetLoadedParts(
+                new WorkItem(
+                    workItem,
+                    LookUpWorkItemType(workItem),
+                    // REVIEW: Delegate allocation from method group
+                    LinkFunc,
+                    _workItemStore));
         }
 
         private WorkItem CreateItemLazy(Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models.WorkItem workItem)
@@ -97,7 +103,7 @@ namespace Qwiq.Client.Rest
                 return LookUpWorkItemType(workItem);
             }
 
-            return new WorkItem(workItem, new Lazy<IWorkItemType>(WorkItemTypeFactory), LinkFunc);
+            return SetLoadedParts(new WorkItem(workItem, new Lazy<IWorkItemType>(WorkItemTypeFactory), LinkFunc, _workItemStore));
         }
 
         private List<Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models.WorkItem>[] FetchResults()
@@ -115,17 +121,38 @@ namespace Qwiq.Client.Rest
 
             var e = (Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models.WorkItemExpand)o.WorkItemExpand;
             var p = (Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models.WorkItemErrorPolicy)o.WorkItemErrorPolicy;
-            var f = o.WorkItemExpand == WorkItemExpand.None ? o.DefaultFields : null;
+            var f = o.WorkItemExpand == WorkItemExpand.None ? o.DefaultFields?.ToArray() : null;
+
+            // The type of a work item comes from these fields. The configuration of the SOAP package does not add them.
+            if (f?.Length > 0) f = f.Union(WorkItemStoreConfiguration.MandatoryFields, StringComparer.OrdinalIgnoreCase).ToArray();
+
+            // The caller can change the configuration before a lazy query returns its first work item
+            _expand = o.WorkItemExpand;
+            _requestedFields = f;
 
             foreach (var s in qry) ts.Add(c.GetWorkItemsAsync(s, f, _asOf, e, p, null, t));
             // This is done in parallel so keep performance similar to the SOAP client
             var results = Task.WhenAll(ts.ToArray()).ConfigureAwait(false).GetAwaiter().GetResult();
+
+            // With WorkItemErrorPolicy.Omit the server returns null for a work item that it cannot find
+            foreach (var result in results) result.RemoveAll(item => item == null);
             return results;
         }
 
         private IWorkItemLinkType LinkFunc(string s)
         {
             return _workItemStore.WorkItemLinkTypes[s];
+        }
+
+        /// <summary>
+        /// Records which parts of the work item the query returned, so that the work item can read the other parts when a caller needs them.
+        /// </summary>
+        private WorkItem SetLoadedParts(WorkItem item)
+        {
+            var expand = _expand;
+            item.LoadedFields = expand == WorkItemExpand.None ? _requestedFields : null;
+            item.RelationsLoaded = expand == WorkItemExpand.All || expand == WorkItemExpand.Relations;
+            return item;
         }
 
         private List<IWorkItem> LoadWorkItemsEagerly(List<Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models.WorkItem>[] results)
@@ -187,10 +214,22 @@ namespace Qwiq.Client.Rest
             return proj.WorkItemTypes[wits!];
         }
 
+        /// <remarks>
+        /// A link type without a direction has one name in the query result, for example "System.LinkTypes.Related".
+        /// The collection has the name of the forward end, "System.LinkTypes.Related-Forward".
+        /// </remarks>
+        private static IWorkItemLinkTypeEnd? FindLinkTypeEnd(IWorkItemLinkTypeEndCollection ends, string? relation)
+        {
+            // The source of a tree query has no link
+            if (relation == null || relation.Length == 0) return null;
+            if (ends.TryGetByName(relation, out IWorkItemLinkTypeEnd? end)) return end;
+            return ends.TryGetByName(relation + "-Forward", out end) ? end : null;
+        }
+
         private ReadOnlyCollection<IWorkItemLinkInfo> RunkLinkQueryImpl()
         {
             // Eager loading for the link type ID (which is not returned by the REST API) causes ~250ms delay
-            var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, _timePrecision).GetAwaiter().GetResult();
+            var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, timePrecision: !_dayPrecision).GetAwaiter().GetResult();
 
             // To avoid an enumerator allocation we are forcing the cast
             var result2 = (List<WorkItemLink>)result.WorkItemRelations;
@@ -199,9 +238,9 @@ namespace Qwiq.Client.Rest
 
             for (var index = 0; index < result2.Count; index++)
             {
-                ends.TryGetByName(result2[index].Rel, out IWorkItemLinkTypeEnd? end);
+                var end = FindLinkTypeEnd(ends, result2[index].Rel);
                 // end can be null if the link type is not found - WorkItemLinkInfo constructor accepts nullable
-                retval.Add(new WorkItemLinkInfo(result2[index].Source?.Id ?? 0, result2[index].Target?.Id ?? 0, end));
+                retval.Add(_workItemStore.CreateLinkInfo(result2[index].Source?.Id ?? 0, result2[index].Target?.Id ?? 0, new Lazy<IWorkItemLinkTypeEnd?>(() => end)));
             }
 
             return retval.AsReadOnly();
@@ -214,7 +253,7 @@ namespace Qwiq.Client.Rest
             // REVIEW: Closure variable "ends" allocates, preventing local cache
             // REVIEW: Delegate for ctor of Lazy also allocates
             var ends = new Lazy<WorkItemLinkTypeEndCollection>(WorkItemLinkTypeEndValueFactory);
-            var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, _timePrecision).GetAwaiter().GetResult();
+            var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, timePrecision: !_dayPrecision).GetAwaiter().GetResult();
 
             // To avoid an enumerator allocation we are forcing the cast
             var result2 = (List<WorkItemLink>)result.WorkItemRelations;
@@ -226,12 +265,12 @@ namespace Qwiq.Client.Rest
                 // REVIEW: Closure allocation: workItemLink + ends outer closure
                 IWorkItemLinkTypeEnd? EndValueFactory()
                 {
-                    return ends.Value.TryGetByName(t.Rel, out IWorkItemLinkTypeEnd? end) ? end : null;
+                    return FindLinkTypeEnd(ends.Value, t.Rel);
                 }
 
                 var ltEnd = new Lazy<IWorkItemLinkTypeEnd?>(EndValueFactory);
 
-                yield return new WorkItemLinkInfo(t.Source?.Id ?? 0, t.Target?.Id ?? 0, ltEnd);
+                yield return _workItemStore.CreateLinkInfo(t.Source?.Id ?? 0, t.Target?.Id ?? 0, ltEnd);
             }
         }
         private List<IWorkItem> RunQueryImpl()
@@ -240,7 +279,7 @@ namespace Qwiq.Client.Rest
 
             if (_ids == null && _query != null)
             {
-                var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, _timePrecision).GetAwaiter().GetResult();
+                var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, timePrecision: !_dayPrecision).GetAwaiter().GetResult();
                 if (!result.WorkItems.Any()) return EmptyWorkItems;
                 _ids = new HashSet<int>();
                 var items = (List<WorkItemReference>)result.WorkItems;
@@ -263,7 +302,7 @@ namespace Qwiq.Client.Rest
 
             if (_ids == null && _query != null)
             {
-                var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, _timePrecision).GetAwaiter().GetResult();
+                var result = _workItemStore.NativeWorkItemStore!.Value.QueryByWiqlAsync(_query, timePrecision: !_dayPrecision).GetAwaiter().GetResult();
                 if (!result.WorkItems.Any()) yield break;
                 _ids = new HashSet<int>();
                 var items = (List<WorkItemReference>)result.WorkItems;

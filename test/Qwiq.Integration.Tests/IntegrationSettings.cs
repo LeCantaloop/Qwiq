@@ -1,6 +1,7 @@
 using Qwiq.Credentials;
 using Microsoft.VisualStudio.Services.Client;
 using Microsoft.VisualStudio.Services.Common;
+using Microsoft.VisualStudio.Services.OAuth;
 using System;
 using System.Collections.Generic;
 
@@ -62,8 +63,17 @@ namespace Qwiq
 
         private static IEnumerable<VssCredentials> UnitTestCredentialsFactory(AuthenticationTypes types)
         {
+            // Windows credentials are not available on other operating systems
+            var token = Environment.GetEnvironmentVariable("QWIQ_ACCESS_TOKEN");
+            if (!string.IsNullOrEmpty(token))
+            {
+                yield return new VssOAuthAccessTokenCredential(token);
+                yield break;
+            }
+
             if (types.HasFlag(AuthenticationTypes.Windows))
             {
+#if NETFRAMEWORK
                 // User did not specify a username or a password, so use the process identity
                 yield return new VssClientCredentials(new WindowsCredential(false)) { Storage = new VssClientCredentialStorage(), PromptType = CredentialPromptType.DoNotPrompt };
 
@@ -71,6 +81,15 @@ namespace Qwiq
 
                 // Use the Windows identity of the logged on user
                 yield return new VssClientCredentials(true) { Storage = new VssClientCredentialStorage(), PromptType = CredentialPromptType.PromptIfNeeded };
+#else
+                // User did not specify a username or a password, so use the process identity
+                yield return new VssClientCredentials(new WindowsCredential(false)) { PromptType = CredentialPromptType.DoNotPrompt };
+
+                if (IsContiniousIntegrationEnvironment) yield break;
+
+                // Use the Windows identity of the logged on user
+                yield return new VssClientCredentials(true) { PromptType = CredentialPromptType.PromptIfNeeded };
+#endif
             }
         }
     }

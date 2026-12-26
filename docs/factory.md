@@ -65,7 +65,8 @@ Check also runs in CI.
 
 ## Rules for every change
 
-- Every project in `src` targets `net10.0`, except `Qwiq.Client.Soap` and `Qwiq.Identity.Soap`. Those two stay on `net472`, because the TFS SOAP client has no modern .NET build.
-- Keep `net472`, `net48`, and `net481` on the multi-targeted packages. Consumers on .NET Framework use them.
+- Every project in `src` targets `net10.0`.
+- `Qwiq.Client.Soap` and `Qwiq.Identity.Soap` target `net472` and `net10.0`. The TFS SOAP client has no modern .NET build, so their `net10.0` builds use the REST client. Keep the public API of the two builds the same.
+- Keep `net472`, `net48`, and `net481` on the other packages. Consumers on .NET Framework use them.
 - Keep the public API compatible.
 - A person reviews the pull request. The factory does not merge.

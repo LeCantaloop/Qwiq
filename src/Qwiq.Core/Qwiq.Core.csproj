@@ -28,6 +28,7 @@
     <InternalsVisibleTo Include="Qwiq.Integration.Tests" />
     <InternalsVisibleTo Include="Qwiq.Relatives.Tests" />
     <InternalsVisibleTo Include="Qwiq.IntegrationTests" />
+    <InternalsVisibleTo Include="Qwiq.Identity.Rest" />
     <InternalsVisibleTo Include="Qwiq.Identity.Soap" />
     <InternalsVisibleTo Include="Qwiq.Mapper" />
     <InternalsVisibleTo Include="Qwiq.Mapper.Identity" />

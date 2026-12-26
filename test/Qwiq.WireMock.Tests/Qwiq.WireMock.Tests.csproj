@@ -23,6 +23,9 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Qwiq.Core\Qwiq.Core.csproj" />
     <ProjectReference Include="..\..\src\Qwiq.Core.Rest\Qwiq.Client.Rest.csproj" />
+    <ProjectReference Include="..\..\src\Qwiq.Core.Soap\Qwiq.Client.Soap.csproj" />
+    <ProjectReference Include="..\..\src\Qwiq.Identity.Rest\Qwiq.Identity.Rest.csproj" />
+    <ProjectReference Include="..\..\src\Qwiq.Identity.Soap\Qwiq.Identity.Soap.csproj" />
     <ProjectReference Include="..\Qwiq.Tests.Common\Qwiq.Tests.Common.csproj" />
   </ItemGroup>
 

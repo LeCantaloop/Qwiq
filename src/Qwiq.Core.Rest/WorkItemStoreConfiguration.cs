@@ -18,7 +18,7 @@ namespace Qwiq.Client.Rest
                 CoreFieldRefNames.WorkItemType
             };
 
-        private static readonly string[] MandatoryFields =
+        internal static readonly string[] MandatoryFields =
         {
             CoreFieldRefNames.TeamProject,
             CoreFieldRefNames.WorkItemType,

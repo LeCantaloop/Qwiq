@@ -11,7 +11,7 @@ Qwiq.Client.Rest is the recommended client implementation for modern Azure DevOp
 - **Cross-platform**: Works on Windows, Linux, and macOS
 - **Modern API**: Uses Azure DevOps REST API (HTTP/JSON)
 - **Multi-targeting**: Supports .NET Framework 4.7.2, 4.8, 4.8.1, and .NET 10.0
-- **Full feature support**: Complete work item CRUD operations
+- **Full feature support**: Same `IWorkItemStore` and `IWorkItem` features as the SOAP client
 
 ## Installation
 
@@ -83,7 +83,7 @@ foreach (var item in workItems)
 ### Get Work Item by ID
 
 ```csharp
-var workItem = store.GetWorkItem(12345);
+var workItem = store.Query(12345);
 Console.WriteLine($"Title: {workItem.Title}");
 Console.WriteLine($"State: {workItem.State}");
 ```
@@ -91,10 +91,35 @@ Console.WriteLine($"State: {workItem.State}");
 ### Update Work Item
 
 ```csharp
-var workItem = store.GetWorkItem(12345);
+var workItem = store.Query(12345);
 workItem.Fields["System.State"].Value = "Resolved";
 workItem.Save();
 ```
+
+### Create, Validate, and Copy
+
+```csharp
+var project = store.Projects["MyProject"];
+var bug = project.WorkItemTypes["Bug"].NewWorkItem();
+bug.Title = "The page does not load";
+
+foreach (var field in bug.Validate())
+{
+    Console.WriteLine($"{field.ReferenceName}: {field.ValidationState}");
+}
+
+if (bug.IsValid())
+{
+    bug.Save();
+    var copy = bug.Copy();
+}
+```
+
+## Differences from the SOAP Client
+
+- The server evaluates the work item rules. `Validate()` and `IsValid()` send a request.
+- When you read a field that depends on a changed field, the client asks the server for its new value. If the rules reject the change, the field keeps its old value. Call `ApplyRules()` to get all values that the rules set.
+- The REST API does not give link type IDs. `LinkTypeId()` returns a hash of the name. Use `ImmutableName` to compare link types.
 
 ## Authentication Best Practices
 
@@ -138,7 +163,7 @@ Use Qwiq.Client.Soap when:
 - **Qwiq.Core**: Core interfaces (required)
 - **Qwiq.Linq**: LINQ query provider
 - **Qwiq.Mapper**: Object mapping
-- **Qwiq.Identity**: Identity management
+- **Qwiq.Identity.Rest**: Identity management through the REST API
 
 ## Documentation
 

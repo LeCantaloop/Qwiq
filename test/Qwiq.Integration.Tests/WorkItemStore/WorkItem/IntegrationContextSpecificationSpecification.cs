@@ -61,7 +61,7 @@ namespace Qwiq.WorkItemStore.WorkItem
                     var restValue = (DateTime?)RestResult.WorkItem![field];
                     var soapValue = (DateTime)SoapResult.WorkItem![field]!;
 
-                    restValue.GetValueOrDefault().ShouldEqual(soapValue.ToUniversalTime(), field);
+                    restValue.GetValueOrDefault().ShouldEqual(soapValue, field);
                 }
                 catch (Exception e)
                 {
@@ -143,7 +143,7 @@ namespace Qwiq.WorkItemStore.WorkItem
         [TestCategory("REST")]
         public void CreatedDate_is_equal()
         {
-            RestResult.WorkItem!.CreatedDate.ShouldEqual(SoapResult.WorkItem!.CreatedDate.ToUniversalTime());
+            RestResult.WorkItem!.CreatedDate.ShouldEqual(SoapResult.WorkItem!.CreatedDate);
         }
 
         [TestMethod]

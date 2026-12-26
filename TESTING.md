@@ -44,7 +44,7 @@ dotnet build src/Qwiq.Core/Qwiq.Core.csproj -c Release 2>&1 | Select-String "err
 
 ### Prerequisites
 
-- **Windows machine** required for `net472` targets (SOAP client)
+- **Windows machine** required to run the `net472` tests, which include the TFS SOAP client
 - .NET 10 SDK (pinned in `global.json`)
 - Visual Studio 2022+ or VS Code with C# extension
 
@@ -188,9 +188,9 @@ The workflow runs on Windows:
 
 ### Known Potential Issues
 
-#### 1. Windows-Only for SOAP Projects
+#### 1. The TFS SOAP Client Needs Windows
 
-SOAP projects (`Qwiq.Core.Soap`, `Qwiq.Identity.Soap`) require Windows and .NET Framework 4.7.2.
+The `net472` builds of `Qwiq.Core.Soap` and `Qwiq.Identity.Soap` need Windows and .NET Framework 4.7.2 at run time. The `net10.0` builds use the REST API and run on all platforms.
 
 #### 2. Test Discovery Issues
 
@@ -315,7 +315,7 @@ Coverage settings are defined in `coverage.runsettings` at the repository root. 
 - `Qwiq.Core.dll`, `Qwiq.Client.Rest.dll`, `Qwiq.Client.Soap.dll`
 - `Qwiq.Linq.dll`, `Qwiq.Linq.Identity.dll`
 - `Qwiq.Mapper.dll`, `Qwiq.Mapper.Identity.dll`
-- `Qwiq.Identity.dll`, `Qwiq.Identity.Soap.dll`
+- `Qwiq.Identity.dll`, `Qwiq.Identity.Rest.dll`, `Qwiq.Identity.Soap.dll`
 
 **Excluded by Pattern**:
 

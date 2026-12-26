@@ -1,12 +1,10 @@
 ﻿using System.Linq;
 using System.Linq.Expressions;
 
-using Qwiq.Client.Soap;
 using Qwiq.Identity.Soap;
 using Qwiq.Linq;
 using Qwiq.Linq.Visitors;
 using Qwiq.WorkItemStore;
-using Microsoft.TeamFoundation.Framework.Client;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace Qwiq.Identity
@@ -43,7 +41,7 @@ namespace Qwiq.Identity
         {
             base.Given();
 
-            var soapIms = ((IInternalTeamProjectCollection)Soap.TeamProjectCollection).GetService<IIdentityManagementService2>().AsProxy();
+            var soapIms = Soap.GetIdentityManagementService();
             var translator = new WiqlTranslator();
             var idMapper = new IdentityAliasValueConverter(soapIms, IntegrationSettings.TenantId, IntegrationSettings.Domains);
             var visitors = new ExpressionVisitor[] { new PartialEvaluator(), new IdentityMappingVisitor(idMapper), new QueryRewriter() };

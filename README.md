@@ -11,7 +11,7 @@ Qwiq lets .NET applications query and update work items in Azure DevOps and Team
 | Package | Target frameworks | Use |
 | --- | --- | --- |
 | [Qwiq.Client.Rest](docs/package-readme/Qwiq.Client.Rest.md) | .NET 10 and .NET Framework 4.7.2, 4.8, 4.8.1 | Azure DevOps Services or Server |
-| [Qwiq.Client.Soap](docs/package-readme/Qwiq.Client.Soap.md) | .NET Framework 4.7.2 | Legacy TFS on Windows |
+| [Qwiq.Client.Soap](docs/package-readme/Qwiq.Client.Soap.md) | .NET Framework 4.7.2 (SOAP) and .NET 10 (REST) | Legacy TFS on Windows, or existing code that uses this package |
 
 Both clients depend on [Qwiq.Core](docs/package-readme/Qwiq.Core.md). Use [Qwiq.Mocks](docs/package-readme/Qwiq.Mocks.md) to test without a server.
 

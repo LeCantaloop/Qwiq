@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!-- SOAP client requires .NET Framework - Windows only -->
-    <TargetFramework>net472</TargetFramework>
+    <!-- The TFS SOAP client needs .NET Framework. The net10.0 build has the same public API and uses the REST client. -->
+    <TargetFrameworks>net472;net10.0</TargetFrameworks>
     <RootNamespace>Qwiq.Client.Soap</RootNamespace>
     <AssemblyName>Qwiq.Client.Soap</AssemblyName>
     <Description>QWIQ SOAP Client - TFS SOAP-based Work Item client</Description>
@@ -23,18 +23,29 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Qwiq.Identity.Soap" />
+    <InternalsVisibleTo Include="Qwiq.WireMock.Tests" />
     <InternalsVisibleTo Include="Qwiq.IntegrationTests" />
     <InternalsVisibleTo Include="Qwiq.Integration.Tests" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Identity.Client" />
     <PackageReference Include="Microsoft.VisualStudio.Services.Client" />
-    <PackageReference Include="Microsoft.VisualStudio.Services.InteractiveClient" />
-    <PackageReference Include="Microsoft.TeamFoundationServer.ExtendedClient" />
     <PackageReference Include="Microsoft.TeamFoundationServer.Client" />
     <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <PackageReference Include="Microsoft.Identity.Client" />
+    <PackageReference Include="Microsoft.VisualStudio.Services.InteractiveClient" />
+    <PackageReference Include="Microsoft.TeamFoundationServer.ExtendedClient" />
     <PackageReference Include="System.Threading.Tasks.Dataflow" />
+    <Compile Remove="Net10\**" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' != 'net472'">
+    <Compile Remove="*.cs" />
+    <Compile Include="WorkItemStoreConfiguration.cs" />
+    <ProjectReference Include="..\Qwiq.Core.Rest\Qwiq.Client.Rest.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -46,7 +57,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Qwiq.Core\Qwiq.Core.csproj" SetTargetFramework="TargetFramework=net472" />
+    <ProjectReference Include="..\Qwiq.Core\Qwiq.Core.csproj" SetTargetFramework="TargetFramework=$(TargetFramework)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers">

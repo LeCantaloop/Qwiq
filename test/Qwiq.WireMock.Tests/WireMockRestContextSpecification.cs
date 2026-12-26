@@ -53,8 +53,13 @@ namespace Qwiq.WireMock
             System.Diagnostics.Trace.WriteLine($"WireMock has {Server.Mappings.Count} registered mappings");
 
             // Create the store after stubs are loaded
-            Store = TimedAction(() => _context.CreateWorkItemStore(), "WireMock", "Create WorkItemStore");
+            Store = TimedAction(() => CreateStore(_context), "WireMock", "Create WorkItemStore");
         }
+
+        /// <summary>
+        /// Creates the store under test. A SOAP specification overrides this method to use the factory of the SOAP package.
+        /// </summary>
+        protected virtual IWorkItemStore CreateStore(WireMockRestStoreContext context) => context.CreateWorkItemStore();
 
         public override void Cleanup()
         {

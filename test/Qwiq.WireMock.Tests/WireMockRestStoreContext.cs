@@ -2,6 +2,7 @@ using Microsoft.TeamFoundation.WorkItemTracking.WebApi;
 using Microsoft.VisualStudio.Services.Common;
 using Microsoft.VisualStudio.Services.WebApi;
 using Qwiq.Client.Rest;
+using Qwiq.Credentials;
 using System;
 using WireMock.Server;
 using WireMock.Settings;
@@ -83,6 +84,15 @@ namespace Qwiq.WireMock
                 QueryFactory.GetInstance);
         }
 
+        /// <summary>
+        /// Creates a store with the factory of the SOAP package.
+        /// </summary>
+        public IWorkItemStore CreateSoapWorkItemStore()
+        {
+            var factory = (Client.Soap.WorkItemStoreFactory)Client.Soap.WorkItemStoreFactory.Default;
+            return factory.Create(new AuthenticationOptions(new Uri(BaseUrl)), new ConnectionFactory(Connection));
+        }
+
         public void Dispose()
         {
             Dispose(true);
@@ -114,6 +124,11 @@ namespace Qwiq.WireMock
             }
 
             _disposed = true;
+        }
+
+        private sealed class ConnectionFactory(VssConnection connection) : ITfsConnectionFactory
+        {
+            public ITeamProjectCollection Create(AuthenticationOptions options) => connection.AsProxy()!;
         }
     }
 }

@@ -103,13 +103,14 @@
                 Qwiq Assembly Map:
                 - Qwiq.Core.dll           : Core interfaces and abstractions
                 - Qwiq.Client.Rest.dll    : REST API client (net472, net48, net481, net10.0)
-                - Qwiq.Client.Soap.dll    : SOAP client (net472 only, Windows)
+                - Qwiq.Client.Soap.dll    : SOAP client (net472), REST client with the same API (net10.0)
                 - Qwiq.Linq.dll           : LINQ query provider
                 - Qwiq.Linq.Identity.dll  : LINQ identity extensions
                 - Qwiq.Mapper.dll         : Object mapping layer
                 - Qwiq.Mapper.Identity.dll: Mapper identity extensions
                 - Qwiq.Identity.dll       : Identity management
-                - Qwiq.Identity.Soap.dll  : Identity SOAP client (net472 only)
+                - Qwiq.Identity.Rest.dll  : Identity REST client
+                - Qwiq.Identity.Soap.dll  : Identity SOAP client (net472), REST client with the same API (net10.0)
               -->
               <Include>
                 <!-- Use .* prefix to match any path, then the assembly name -->
@@ -121,6 +122,7 @@
                 <ModulePath>.*Qwiq\.Mapper\.dll$</ModulePath>
                 <ModulePath>.*Qwiq\.Mapper\.Identity\.dll$</ModulePath>
                 <ModulePath>.*Qwiq\.Identity\.dll$</ModulePath>
+                <ModulePath>.*Qwiq\.Identity\.Rest\.dll$</ModulePath>
                 <ModulePath>.*Qwiq\.Identity\.Soap\.dll$</ModulePath>
               </Include>
               <!--

@@ -21,6 +21,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Qwiq.Client.Soap" />
+    <InternalsVisibleTo Include="Qwiq.Identity.Rest" />
     <InternalsVisibleTo Include="Qwiq.IntegrationTests" />
     <InternalsVisibleTo Include="Qwiq.Integration.Tests" />
     <InternalsVisibleTo Include="Qwiq.Core.UnitTests" />

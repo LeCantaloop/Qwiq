@@ -1,17 +1,25 @@
 # Qwiq.Client.Soap
 
-Legacy SOAP/XML client for Team Foundation Server on-premises.
+Client for Team Foundation Server on-premises, and for existing code that uses the `Qwiq.Client.Soap` API.
 
 ## Overview
 
-Qwiq.Client.Soap provides compatibility with legacy Team Foundation Server installations that only support SOAP-based web services. This client is in maintenance mode and only receives bug fixes.
+The package has the same public API on both target frameworks. The protocol is different.
 
-**⚠️ Windows Only**: This package requires .NET Framework 4.7.2 and only works on Windows.
+| Target framework | Protocol | Platform |
+| --- | --- | --- |
+| `net472` | SOAP, through the Microsoft TFS client | Windows |
+| `net10.0` | REST, through [Qwiq.Client.Rest](https://www.nuget.org/packages/Qwiq.Client.Rest/) | Windows, Linux, macOS |
+
+Microsoft publishes the TFS SOAP client only for .NET Framework, and it does not run on modern .NET. The `net10.0` build lets you move an application to .NET 10 before you change its code.
+
+**A server without the REST API works only with the `net472` build.**
+
+This package is in maintenance mode and only receives bug fixes. Use [Qwiq.Client.Rest](https://www.nuget.org/packages/Qwiq.Client.Rest/) in new applications.
 
 ## Installation
 
 ```bash
-dotnet add package Qwiq.Core
 dotnet add package Qwiq.Client.Soap
 ```
 
@@ -27,55 +35,32 @@ var options = new AuthenticationOptions(uri, AuthenticationTypes.Windows);
 
 IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
 
-// Use the same IWorkItemStore interface as REST client
-var workItems = store.Query("SELECT * FROM WorkItems WHERE [System.Id] = 1");
+var workItem = store.Query(1);
 ```
 
-## When to Use SOAP Client
+## Differences on `net10.0`
 
-Use Qwiq.Client.Soap **only** when:
+- The server evaluates the work item rules. `Validate()` and `IsValid()` send a request.
+- When you read a field that depends on a changed field, the client asks the server for its new value. If the rules reject the change, the field keeps its old value. Call `ApplyRules()` to get all values that the rules set.
+- The REST API does not give link type IDs. Only the `Hierarchy`, `Dependency`, and `Related` link types keep their IDs. For all other types, which include `Duplicate` and `TestedBy`, `WorkItemLinkTypeEnd.Id`, `WorkItemLinkInfo.Id`, and `LinkTypeId()` throw `NotSupportedException`. Use `ImmutableName` to compare link types.
 
-- Working with legacy Team Foundation Server 2015-2018
-- Server doesn't support REST API
-- Existing application requires SOAP endpoints
+## Migrate to Qwiq.Client.Rest
 
-## Recommended Alternative
-
-For new applications or when possible, use **Qwiq.Client.Rest** instead:
-
-- Cross-platform support (Windows, Linux, macOS)
-- Better performance
-- Active development and feature additions
-- Works with Azure DevOps Services and Server
-
-## Migration Path
-
-Switching from SOAP to REST is straightforward since both implement `IWorkItemStore`:
+Both clients implement `IWorkItemStore`, so change only the factory.
 
 ```csharp
-// Before (SOAP)
+// Before
 using WorkItemStoreFactory = Qwiq.Client.Soap.WorkItemStoreFactory;
-IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
 
-// After (REST) - just change the using statement
+// After
 using WorkItemStoreFactory = Qwiq.Client.Rest.WorkItemStoreFactory;
-IWorkItemStore store = WorkItemStoreFactory.Default.Create(options);
-
-// All other code remains the same!
 ```
-
-## Platform Requirements
-
-- **Target Framework**: .NET Framework 4.7.2
-- **Operating System**: Windows only
-- **Dependencies**: Microsoft.TeamFoundationServer.ExtendedClient
 
 ## Related Packages
 
-- **Qwiq.Core**: Core interfaces (required)
-- **Qwiq.Client.Rest**: Recommended modern alternative
-- **Qwiq.Linq**: LINQ query provider
-- **Qwiq.Mapper**: Object mapping
+- **Qwiq.Core**: Core interfaces
+- **Qwiq.Client.Rest**: REST client, recommended for new applications
+- **Qwiq.Identity.Soap**: Identity services for this client
 
 ## Documentation
 

@@ -18,7 +18,7 @@ Thank you for your interest in contributing to QWIQ! This guide will help you ge
 
 ### Prerequisites
 
-- **Windows machine** - Required for full framework coverage (`net472` SOAP client)
+- **Windows machine** - Required to run the `net472` tests, which include the TFS SOAP client
 - **.NET 10 SDK** - Pinned version in `global.json`
 - **Visual Studio 2022+** or **VS Code** with C# extension
 - **Git** for version control
@@ -278,6 +278,7 @@ Integration tests require access to the Azure DevOps sandbox environment.
 
 ```powershell
 # Run all integration tests (requires Windows + Azure DevOps access)
+# On net472 the SOAP tests use the TFS SOAP client. On net10.0 they use the REST API.
 dotnet test test/Qwiq.Integration.Tests/Qwiq.IntegrationTests.csproj --logger "console;verbosity=detailed"
 
 # Run only REST tests (skips SOAP which requires special auth)
@@ -285,6 +286,10 @@ dotnet test test/Qwiq.Integration.Tests/Qwiq.IntegrationTests.csproj --filter "T
 
 # Run excluding SOAP tests (for MSA accounts with MFA)
 dotnet test test/Qwiq.Integration.Tests/Qwiq.IntegrationTests.csproj --filter "TestCategory!=SOAP"
+
+# Run on Linux or macOS with an access token
+$env:QWIQ_ACCESS_TOKEN = az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv
+dotnet test test/Qwiq.Integration.Tests/Qwiq.IntegrationTests.csproj --framework net10.0
 ```
 
 #### Test Categories
@@ -558,7 +563,7 @@ QWIQ provides two client implementations:
 | Client   | Project            | Use Case                            | API Type  |
 | -------- | ------------------ | ----------------------------------- | --------- |
 | **REST** | `Qwiq.Client.Rest` | Modern Azure DevOps Services/Server | HTTP/JSON |
-| **SOAP** | `Qwiq.Client.Soap` | Legacy TFS on-premises              | SOAP/XML  |
+| **SOAP** | `Qwiq.Client.Soap` | Legacy TFS on-premises              | SOAP/XML on `net472`, HTTP/JSON on `net10.0` |
 
 Both implement `IWorkItemStore` and use factory patterns for creation.
 
@@ -734,6 +739,8 @@ Pull requests that introduce dependencies with denied licenses will **fail the d
 3. Request a license policy exception with business justification
 
 [Issue #273](https://github.com/LeCantaloop/Qwiq/issues/273) records 33 approved NuGet package versions. The [license table](.github/nuget-licenses.csv) also identifies 13 archives whose license links resolve to MIT or Apache-2.0 terms. Those 13 use the existing allowlist. The separate SOAP ExtendedClient exception from PR #158 remains in effect.
+
+The workflow also exempts `Qwiq.Client.Rest` by name. This repository builds that package under its own MIT license. GitHub reads the name from a package snapshot under `test/` and finds no license for it. The version check does not cover this name.
 
 Of the 33 exceptions, 21 apply only to non-packable projects under `test/`. The other 12 also cover libraries and Qwiq.Mocks. Qwiq.Mocks ships as a package.
 

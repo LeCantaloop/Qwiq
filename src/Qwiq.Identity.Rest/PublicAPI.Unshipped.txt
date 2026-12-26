@@ -1,0 +1,4 @@
+#nullable enable
+Qwiq.Identity.Rest.Extensions
+static Qwiq.Identity.Rest.Extensions.GetIdentityManagementService(this Qwiq.ITeamProjectCollection! teamProjectCollection) -> Qwiq.Identity.IIdentityManagementService!
+static Qwiq.Identity.Rest.Extensions.GetIdentityManagementService(this Qwiq.IWorkItemStore! workItemStore) -> Qwiq.Identity.IIdentityManagementService!

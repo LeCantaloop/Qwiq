@@ -2,6 +2,9 @@
 |-- Qwiq.Client.Soap.nuspec
 |-- README.md
 |-- lib
+|   |-- net10.0
+|   |   |-- Qwiq.Client.Soap.dll
+|   |   |-- Qwiq.Client.Soap.xml
 |   |-- net472
 |   |   |-- Qwiq.Client.Soap.dll
 |   |   |-- Qwiq.Client.Soap.xml

@@ -17,6 +17,11 @@ namespace Qwiq.Client.Rest
 
         protected override ITeamProjectCollection ConnectToTfsCollection(Uri endpoint, VssCredentials credentials)
         {
+            return Connect(endpoint, credentials);
+        }
+
+        internal static ITeamProjectCollection Connect(Uri endpoint, VssCredentials credentials)
+        {
             var transport = new VssHttpMessageHandler(credentials, VssClientHttpRequestSettings.Default.Clone());
             var tfsServer = new VssConnection(endpoint, transport, new[] { new MicrosoftAccountHandler() });
 

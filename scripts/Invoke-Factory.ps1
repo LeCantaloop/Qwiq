@@ -42,8 +42,9 @@ $requiredPlugins = [ordered]@{
 
 $shippedFrameworks = @("net472", "net48", "net481", "net10.0")
 
-# These projects depend on the TFS SOAP client object model, which exists only for .NET Framework.
-$frameworkOnlyProjects = @("Qwiq.Client.Soap", "Qwiq.Identity.Soap")
+# The net472 build of these projects uses the TFS SOAP client, which has no modern .NET build. The net10.0 build uses REST.
+$soapProjects = @("Qwiq.Client.Soap", "Qwiq.Identity.Soap")
+$soapFrameworks = @("net472", "net10.0")
 
 function Get-TargetFramework([string]$ProjectPath) {
     $xml = [xml](Get-Content -Raw -LiteralPath $ProjectPath)
@@ -88,7 +89,7 @@ function Invoke-Check {
     $projects = @(Get-ChildItem -Path (Join-Path $root "src") -Filter "*.csproj" -Recurse) +
         @(Get-Item -LiteralPath (Join-Path $root "test/Qwiq.Mocks/Qwiq.Mocks.csproj"))
     foreach ($project in $projects) {
-        $expected = if ($project.BaseName -in $frameworkOnlyProjects) { @("net472") } else { $shippedFrameworks }
+        $expected = if ($project.BaseName -in $soapProjects) { $soapFrameworks } else { $shippedFrameworks }
         $actual = Get-TargetFramework $project.FullName
         if (Compare-Object $expected $actual) {
             $problems += "$($project.Name): must target $($expected -join ';') (found: $($actual -join ';'))"
@@ -125,7 +126,7 @@ On Linux, .NET AppCAT writes an absolute report path under the current directory
 Pass the same report to verify-artifacts with --appcat-report.
 Constraints for every recommendation:
 - Keep every shipped target framework ($($shippedFrameworks -join ', ')) and the public API.
-- $($frameworkOnlyProjects -join ' and ') stay on net472 because the TFS SOAP client has no modern .NET build.
+- $($soapProjects -join ' and ') target $($soapFrameworks -join ' and '). Only net472 can use the TFS SOAP client, so net10.0 uses REST.
 "@
     # The agent runs tools without prompts. Start from a clean tree so that every change it makes is visible.
     $before = Get-GitState
