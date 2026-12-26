@@ -96,10 +96,9 @@ namespace Qwiq.Mapper.Attributes
 
                         // Add the newly created items to the cache
                         // This allows for lazy creation of common parents
-                        foreach (var createdItem in createdItems)
+                        foreach (var createdItem in createdItems.Where(item => item.Id.HasValue))
                         {
-                            if (!createdItem.Id.HasValue) continue;
-                            var key2 = new Tuple<int, RuntimeTypeHandle>(createdItem.Id.Value, propertyType.TypeHandle);
+                            var key2 = new Tuple<int, RuntimeTypeHandle>(createdItem.Id!.Value, propertyType.TypeHandle);
                             previouslyMapped[key2] = createdItem;
                         }
 
@@ -166,39 +165,34 @@ namespace Qwiq.Mapper.Attributes
             var linksLookup = new Dictionary<Tuple<int, string>, List<int>>();
 
             // Aggregate up all the items that need to be loaded from VSO
-            foreach (var workItemMapping in workItemMappings)
+            foreach (var sourceWorkItem in workItemMappings.Select(mapping => mapping.Key).Where(item => item.Links != null))
             {
-                var sourceWorkItem = workItemMapping.Key;
+                var linkTypes =
+                    PropertiesOnWorkItemCache(_inspector, sourceWorkItem, targetWorkItemType, typeof(WorkItemLinkAttribute))
+                        .Select(property => PropertyInfoLinkTypeCache(_inspector, property))
+                        .OfType<WorkItemLinkAttribute>()
+                        .Select(def => def.LinkName);
 
-                if (sourceWorkItem.Links == null) continue;
-
-                foreach (var property in
-                    PropertiesOnWorkItemCache(_inspector, sourceWorkItem, targetWorkItemType, typeof(WorkItemLinkAttribute)))
+                foreach (var linkType in linkTypes)
                 {
-                    var def = PropertyInfoLinkTypeCache(_inspector, property);
-                    if (def != null)
+                    var ids =
+                        sourceWorkItem.Links.OfType<IRelatedLink>()
+                                      .Where(wil => wil.LinkTypeEnd?.ImmutableName == linkType)
+                                      .Select(wil => wil.RelatedWorkItemId)
+                                      .ToList();
+
+                    if (ids.Count == 0) continue;
+                    var key = new Tuple<int, string>(sourceWorkItem.Id, linkType);
+                    if (linksLookup.TryGetValue(key, out List<int>? value))
                     {
-                        var linkType = def.LinkName;
-
-                        var ids =
-                            sourceWorkItem.Links.OfType<IRelatedLink>()
-                                          .Where(wil => wil.LinkTypeEnd?.ImmutableName == linkType)
-                                          .Select(wil => wil.RelatedWorkItemId)
-                                          .ToList();
-
-                        if (ids.Count == 0) continue;
-                        var key = new Tuple<int, string>(sourceWorkItem.Id, linkType);
-                        if (linksLookup.TryGetValue(key, out List<int>? value))
+                        var val = new HashSet<int>(value);
+                        foreach (var id in ids)
                         {
-                            var val = new HashSet<int>(value);
-                            foreach (var id in ids)
-                            {
-                                val.Add(id);
-                            }
-                            ids = val.ToList();
+                            val.Add(id);
                         }
-                        linksLookup[key] = ids;
+                        ids = val.ToList();
                     }
+                    linksLookup[key] = ids;
                 }
             }
             return linksLookup;

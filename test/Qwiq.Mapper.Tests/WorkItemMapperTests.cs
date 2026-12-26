@@ -353,6 +353,34 @@ namespace Qwiq.Mapper
 
     [TestClass]
     // ReSharper disable once InconsistentNaming
+    public class when_the_issue_factory_parses_an_issue_with_null_links : WorkItemMapperContext<MockModelWithLinks>
+    {
+        public override void Given()
+        {
+            WorkItemStore = new MockWorkItemStore();
+            SourceWorkItems = new IWorkItem[]
+            {
+                new MockWorkItem(new MockWorkItemType("Baz", WorkItemBackingStore.Keys), WorkItemBackingStore) { Links = null! }
+            };
+
+            base.Given();
+        }
+
+        [TestMethod]
+        public void the_source_links_are_null()
+        {
+            SourceWorkItems.Single().Links.ShouldBeNull();
+        }
+
+        [TestMethod]
+        public void the_issue_is_mapped()
+        {
+            Actual.ShouldNotBeNull();
+        }
+    }
+
+    [TestClass]
+    // ReSharper disable once InconsistentNaming
     public class when_the_issue_factory_parses_an_issue_without_links : WorkItemMapperContext<MockModelSubclass>
     {
         private MockModelSubclass _expected = null!;

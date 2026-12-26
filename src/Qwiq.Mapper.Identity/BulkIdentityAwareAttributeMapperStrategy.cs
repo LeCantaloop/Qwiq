@@ -176,9 +176,8 @@ namespace Qwiq.Mapper
             foreach (var wi in workItems)
             {
                 var vf = new List<WorkItemField>(witFieldNames.Count);
-                foreach (var fn in witFieldNames)
+                foreach (var fn in witFieldNames.Where(name => wi.Fields.Contains(name)))
                 {
-                    if (!wi.Fields.Contains(fn)) continue;
                     var fv = wi[fn] as string;
 
                     if (string.IsNullOrEmpty(fv)) continue;

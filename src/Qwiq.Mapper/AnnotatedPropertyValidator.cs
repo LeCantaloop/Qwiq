@@ -2,6 +2,7 @@ using Qwiq.Mapper.Attributes;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 
 namespace Qwiq.Mapper
@@ -43,6 +44,12 @@ namespace Qwiq.Mapper
                 info => _inspector.GetAttribute<FieldDefinitionAttribute>(property));
         }
 
+        /// <summary>
+        /// Gets the properties of <paramref name="targetType"/> that have a <see cref="FieldDefinitionAttribute"/> and pass <see cref="PropertyInfoValidator"/> for <paramref name="workItem"/>.
+        /// </summary>
+        /// <param name="workItem">The work item to validate the properties against.</param>
+        /// <param name="targetType">The type whose annotated properties are inspected.</param>
+        /// <returns>The valid properties, each paired with its field definition. Results are cached by work item type and target type.</returns>
         /// <exception cref="InvalidOperationException"><see cref="PropertyInfoValidator"/> is null.</exception>
         public IEnumerable<KeyValuePair<PropertyInfo, FieldDefinitionAttribute>> GetValidAnnotatedProperties(IWorkItem workItem, Type targetType)
         {
@@ -56,9 +63,8 @@ namespace Qwiq.Mapper
             {
                 var props = _inspector.GetAnnotatedProperties(targetType, AttributeType);
                 var retval = new Dictionary<PropertyInfo, FieldDefinitionAttribute>();
-                foreach (var prop in props)
+                foreach (var prop in props.Where(p => p != null))
                 {
-                    if (prop == null) continue;
                     var attribute = GetFieldDefinition(prop);
                     if (attribute == null) continue;
 
